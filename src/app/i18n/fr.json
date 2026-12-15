@@ -246,7 +246,24 @@
     "plan.copied": "Copié !",
     "plan.copyFallback": "Copiez ce lien manuellement.",
     "plan.longWarning": "Ce lien dépasse 8000 caractères ; certaines applications peuvent le tronquer.",
-    "plan.invalid": "Ce lien de partage est invalide ou endommagé."
+    "plan.invalid": "Ce lien de partage est invalide ou endommagé.",
+    "intel.title": "Renseignements de mission",
+    "intel.suspects": "Individus suspects",
+    "intel.civilians": "Civils",
+    "intel.lockedDoors": "Portes verrouillées",
+    "intel.openDoors": "Portes ouvertes",
+    "intel.traps": "Pièges de porte",
+    "intel.trapTypes": "Types de pièges",
+    "intel.none": "Aucun",
+    "intel.noData": "Aucun renseignement pour cette carte pour le moment",
+    "intel.noDifficultyData": "Aucune donnée pour cette difficulté",
+    "intel.sample": "Données d’exemple",
+    "intel.sampleHint": "Valeurs d’exemple, non vérifiées en jeu",
+    "trapType.tripwire_alarm": "Alarme à fil-piège",
+    "trapType.ir_alarm": "Alarme infrarouge",
+    "trapType.flashbang": "Grenade assourdissante",
+    "trapType.explosive": "Explosif",
+    "trapType.toxic_gas": "Gaz toxique"
   },
   "categories": {
     "base": {

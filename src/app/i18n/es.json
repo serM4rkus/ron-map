@@ -246,7 +246,24 @@
     "plan.copied": "¡Copiado!",
     "plan.copyFallback": "Copia este enlace manualmente.",
     "plan.longWarning": "El enlace supera los 8000 caracteres; algunas aplicaciones podrían truncarlo.",
-    "plan.invalid": "Este enlace compartido no es válido o está dañado."
+    "plan.invalid": "Este enlace compartido no es válido o está dañado.",
+    "intel.title": "Información de misión",
+    "intel.suspects": "Sospechosos",
+    "intel.civilians": "Civiles",
+    "intel.lockedDoors": "Puertas cerradas",
+    "intel.openDoors": "Puertas abiertas",
+    "intel.traps": "Trampas en puertas",
+    "intel.trapTypes": "Tipos de trampa",
+    "intel.none": "Ninguna",
+    "intel.noData": "Aún no hay información para este mapa",
+    "intel.noDifficultyData": "No hay datos para esta dificultad",
+    "intel.sample": "Datos de ejemplo",
+    "intel.sampleHint": "Cifras de ejemplo, no verificadas en el juego",
+    "trapType.tripwire_alarm": "Alarma de cable trampa",
+    "trapType.ir_alarm": "Alarma infrarroja",
+    "trapType.flashbang": "Granada aturdidora",
+    "trapType.explosive": "Explosivo",
+    "trapType.toxic_gas": "Gas tóxico"
   },
   "categories": {
     "base": {

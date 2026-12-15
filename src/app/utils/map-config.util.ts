@@ -1,3 +1,4 @@
+import { DOOR_TRAP_TYPES } from '../config/difficulties.config';
 import type { GameMapConfig } from '../services/game-map.service';
 import { getMarkerConfig, getMarkerTypes } from '../config/marker-types.config';
 import { Logger } from './logger.util';
@@ -6,6 +7,80 @@ type UnknownRecord = Record<string, unknown>;
 
 function isRecord(value: unknown): value is UnknownRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function validateIntel(intel: unknown, errors: string[]): void {
+  if (!isRecord(intel)) {
+    errors.push('intel: must be an object');
+    return;
+  }
+  const allowedIntelKeys = new Set(['isExample', 'casual', 'standard', 'hard']);
+  for (const key of Object.keys(intel)) {
+    if (!allowedIntelKeys.has(key)) errors.push(`intel: unknown key "${key}"`);
+  }
+  if (intel['isExample'] !== undefined && typeof intel['isExample'] !== 'boolean') {
+    errors.push('intel.isExample: must be a boolean');
+  }
+
+  const allowedFields = new Set([
+    'suspects', 'civilians', 'lockedDoorsPercent', 'openDoorsPercent', 'traps', 'trapTypes'
+  ]);
+  for (const difficulty of ['casual', 'standard', 'hard'] as const) {
+    const value = intel[difficulty];
+    if (value === undefined) continue;
+    const prefix = `intel.${difficulty}`;
+    if (!isRecord(value)) {
+      errors.push(`${prefix}: must be an object`);
+      continue;
+    }
+    for (const key of Object.keys(value)) {
+      if (!allowedFields.has(key)) errors.push(`${prefix}: unknown key "${key}"`);
+    }
+
+    for (const field of ['suspects', 'civilians', 'traps'] as const) {
+      const count = value[field];
+      if (count === undefined) continue;
+      const validCount = (number: unknown): number is number =>
+        typeof number === 'number' && Number.isInteger(number) && number >= 0;
+      if (validCount(count)) continue;
+      if (Array.isArray(count) && count.length === 2 &&
+          validCount(count[0]) && validCount(count[1]) && count[0] <= count[1]) continue;
+      errors.push(`${prefix}.${field}: must be a non-negative integer or a [min, max] range`);
+    }
+
+    for (const field of ['lockedDoorsPercent', 'openDoorsPercent'] as const) {
+      const percent = value[field];
+      if (percent === undefined) continue;
+      if (typeof percent !== 'number' || !Number.isFinite(percent) || percent < 0 || percent > 100) {
+        errors.push(`${prefix}.${field}: must be a finite number from 0 to 100`);
+      }
+    }
+    const locked = value['lockedDoorsPercent'];
+    const open = value['openDoorsPercent'];
+    if (typeof locked === 'number' && Number.isFinite(locked) && locked >= 0 && locked <= 100 &&
+        typeof open === 'number' && Number.isFinite(open) && open >= 0 && open <= 100 &&
+        locked + open > 100) {
+      errors.push(`${prefix}: lockedDoorsPercent + openDoorsPercent must not exceed 100`);
+    }
+
+    const trapTypes = value['trapTypes'];
+    if (trapTypes !== undefined) {
+      if (!Array.isArray(trapTypes)) {
+        errors.push(`${prefix}.trapTypes: must be an array`);
+      } else {
+        const seen = new Set<unknown>();
+        for (const trapType of trapTypes) {
+          if (typeof trapType !== 'string' ||
+              !(DOOR_TRAP_TYPES as readonly string[]).includes(trapType)) {
+            errors.push(`${prefix}.trapTypes: unknown trap type "${String(trapType)}"`);
+          } else if (seen.has(trapType)) {
+            errors.push(`${prefix}.trapTypes: duplicate trap type "${trapType}"`);
+          }
+          seen.add(trapType);
+        }
+      }
+    }
+  }
 }
 
 export function getMapConfigErrors(config: unknown): string[] {
@@ -161,6 +236,8 @@ export function getMapConfigErrors(config: unknown): string[] {
       });
     }
   }
+
+  if (config['intel'] !== undefined) validateIntel(config['intel'], errors);
 
   return errors;
 }

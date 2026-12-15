@@ -246,7 +246,24 @@
     "plan.copied": "Skopiowano!",
     "plan.copyFallback": "Skopiuj ten link ręcznie.",
     "plan.longWarning": "Link przekracza 8000 znaków; niektóre aplikacje mogą go skrócić.",
-    "plan.invalid": "Ten link do planu jest nieprawidłowy lub uszkodzony."
+    "plan.invalid": "Ten link do planu jest nieprawidłowy lub uszkodzony.",
+    "intel.title": "Informacje o misji",
+    "intel.suspects": "Podejrzani",
+    "intel.civilians": "Cywile",
+    "intel.lockedDoors": "Zamknięte drzwi",
+    "intel.openDoors": "Otwarte drzwi",
+    "intel.traps": "Pułapki na drzwiach",
+    "intel.trapTypes": "Rodzaje pułapek",
+    "intel.none": "Brak",
+    "intel.noData": "Brak danych dla tej mapy",
+    "intel.noDifficultyData": "Brak danych dla tego poziomu trudności",
+    "intel.sample": "Dane przykładowe",
+    "intel.sampleHint": "Przykładowe wartości, niepotwierdzone w grze",
+    "trapType.tripwire_alarm": "Alarm z linką",
+    "trapType.ir_alarm": "Alarm podczerwieni",
+    "trapType.flashbang": "Granat hukowo-błyskowy",
+    "trapType.explosive": "Ładunek wybuchowy",
+    "trapType.toxic_gas": "Gaz toksyczny"
   },
   "categories": {
     "base": {

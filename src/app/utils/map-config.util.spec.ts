@@ -13,6 +13,57 @@ describe('getMapConfigErrors', () => {
     expect(getMapConfigErrors(validConfig)).toEqual([]);
   });
 
+  it('accepts the 4U Gas example intel shape', () => {
+    expect(getMapConfigErrors({
+      ...validConfig,
+      intel: {
+        isExample: true,
+        casual: {
+          suspects: [3, 4], civilians: [2, 4], lockedDoorsPercent: 10,
+          openDoorsPercent: 50, traps: 0, trapTypes: []
+        },
+        standard: { suspects: [4, 6], traps: [0, 1], trapTypes: ['tripwire_alarm'] },
+        hard: { suspects: [6, 8], trapTypes: ['tripwire_alarm', 'flashbang'] }
+      }
+    })).toEqual([]);
+  });
+
+  it('rejects unknown intel and difficulty keys', () => {
+    const errors = getMapConfigErrors({
+      ...validConfig,
+      intel: { casual: { suspects: 1, suspect: 2 }, impossible: {}, typo: true }
+    });
+    expect(errors).toContain('intel: unknown key "impossible"');
+    expect(errors).toContain('intel: unknown key "typo"');
+    expect(errors).toContain('intel.casual: unknown key "suspect"');
+  });
+
+  it('rejects negative and non-integer counts and invalid ranges', () => {
+    for (const suspects of [-1, 1.5, [5, 3], [1, 2, 3]]) {
+      expect(getMapConfigErrors({ ...validConfig, intel: { standard: { suspects } } }))
+        .toContain('intel.standard.suspects: must be a non-negative integer or a [min, max] range');
+    }
+  });
+
+  it('rejects invalid percentages and totals over 100', () => {
+    expect(getMapConfigErrors({
+      ...validConfig, intel: { hard: { lockedDoorsPercent: 101 } }
+    })).toContain('intel.hard.lockedDoorsPercent: must be a finite number from 0 to 100');
+    expect(getMapConfigErrors({
+      ...validConfig, intel: { hard: { lockedDoorsPercent: 60, openDoorsPercent: 41 } }
+    })).toContain('intel.hard: lockedDoorsPercent + openDoorsPercent must not exceed 100');
+  });
+
+  it('rejects unknown and duplicate trap types and non-boolean example flags', () => {
+    const errors = getMapConfigErrors({
+      ...validConfig,
+      intel: { isExample: 'true', casual: { trapTypes: ['wire', 'flashbang', 'flashbang'] } }
+    });
+    expect(errors).toContain('intel.isExample: must be a boolean');
+    expect(errors).toContain('intel.casual.trapTypes: unknown trap type "wire"');
+    expect(errors).toContain('intel.casual.trapTypes: duplicate trap type "flashbang"');
+  });
+
   it('reports duplicate marker ids', () => {
     const config = { ...validConfig, markers: [...validConfig.markers, validConfig.markers[0]] };
     expect(getMapConfigErrors(config)).toContain('marker "spawn1": duplicate id');

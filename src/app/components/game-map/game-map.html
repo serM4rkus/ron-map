@@ -103,6 +103,7 @@
     <app-random-challenge [maps]="availableMaps"
       (modalStateChanged)="onChallengeModalStateChanged($event)"></app-random-challenge>
     }
+    <app-mission-intel [intel]="currentMap.intel"></app-mission-intel>
     <app-map-legend [legendItems]="legendItems" (legendItemToggled)="onLegendItemToggled($event)"
       (showAll)="onShowAllLegend()" (hideAll)="onHideAllLegend()"></app-map-legend>
     }

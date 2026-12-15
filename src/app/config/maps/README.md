@@ -142,6 +142,42 @@ Remember to add the reverse connection on the target marker so navigation works 
 
 Objectives without `markerIds` (e.g. "Bring order to chaos.") are general mission goals.
 
+## Intel (optional)
+
+Map files may include an optional top-level `intel` object with difficulty-specific mission
+statistics. The app currently includes explicitly marked example values for 4U Gas.
+
+```json
+{
+  "intel": {
+    "isExample": true,
+    "casual": {
+      "suspects": [3, 4],
+      "civilians": [2, 4],
+      "lockedDoorsPercent": 10,
+      "openDoorsPercent": 50,
+      "traps": 0,
+      "trapTypes": []
+    },
+    "standard": { "suspects": [4, 6], "trapTypes": ["tripwire_alarm"] },
+    "hard": { "suspects": 6, "trapTypes": ["tripwire_alarm", "flashbang"] }
+  }
+}
+```
+
+`isExample` marks the values as illustrative rather than verified; remove it once the numbers are
+verified from the in-game briefing.
+
+| Field | Meaning | Rules |
+|-------|---------|-------|
+| `isExample` | Marks the entire section as sample data | Optional boolean |
+| `casual`, `standard`, `hard` | Statistics for each difficulty | Optional objects |
+| `suspects`, `civilians`, `traps` | Counts | Non-negative integer or `[min, max]` integer range |
+| `lockedDoorsPercent`, `openDoorsPercent` | Share of doors locked/open | Finite number from 0 to 100; when both are present their sum cannot exceed 100 |
+| `trapTypes` | Types of door traps present | Array with no duplicates |
+
+Supported trap types: `tripwire_alarm`, `ir_alarm`, `flashbang`, `explosive`, `toxic_gas`.
+
 ## Minimal complete example
 
 ```json

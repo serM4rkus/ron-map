@@ -246,6 +246,23 @@
     "plan.copied": "Copied!",
     "plan.copyFallback": "Copy this link manually.",
     "plan.longWarning": "This link is over 8000 characters; some apps may truncate it.",
-    "plan.invalid": "This share link is invalid or damaged."
+    "plan.invalid": "This share link is invalid or damaged.",
+    "intel.title": "Mission intel",
+    "intel.suspects": "Suspects",
+    "intel.civilians": "Civilians",
+    "intel.lockedDoors": "Locked doors",
+    "intel.openDoors": "Open doors",
+    "intel.traps": "Door traps",
+    "intel.trapTypes": "Trap types",
+    "intel.none": "None",
+    "intel.noData": "No intel for this map yet",
+    "intel.noDifficultyData": "No data for this difficulty",
+    "intel.sample": "Sample data",
+    "intel.sampleHint": "Example numbers, not verified in-game",
+    "trapType.tripwire_alarm": "Tripwire alarm",
+    "trapType.ir_alarm": "IR alarm",
+    "trapType.flashbang": "Flashbang",
+    "trapType.explosive": "Explosive",
+    "trapType.toxic_gas": "Toxic gas"
   }
 }

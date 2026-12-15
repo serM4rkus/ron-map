@@ -20,6 +20,7 @@ import { MapLegendComponent } from '../map-legend/map-legend';
 import { MarkerFormComponent } from '../marker-form/marker-form';
 import { ObjectivesComponent } from '../objectives/objectives';
 import { RandomChallengeComponent } from '../random-challenge/random-challenge';
+import { MissionIntelComponent } from '../mission-intel/mission-intel';
 
 type PlanModalState =
   | { kind: 'share'; url: string; drawingCount: number; markerCount: number; copied: boolean; copyFallback: boolean }
@@ -37,7 +38,8 @@ type PlanModalState =
     MapLegendComponent,
     MarkerFormComponent,
     ObjectivesComponent,
-    RandomChallengeComponent
+    RandomChallengeComponent,
+    MissionIntelComponent
   ],
   templateUrl: './game-map.html',
   styleUrl: './game-map.css',

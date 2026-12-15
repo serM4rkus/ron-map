@@ -246,7 +246,24 @@
     "plan.copied": "Скопійовано!",
     "plan.copyFallback": "Скопіюйте це посилання вручну.",
     "plan.longWarning": "Посилання довше за 8000 символів; деякі програми можуть його обрізати.",
-    "plan.invalid": "Посилання на спільний план недійсне або пошкоджене."
+    "plan.invalid": "Посилання на спільний план недійсне або пошкоджене.",
+    "intel.title": "Розвіддані місії",
+    "intel.suspects": "Підозрювані",
+    "intel.civilians": "Цивільні",
+    "intel.lockedDoors": "Замкнені двері",
+    "intel.openDoors": "Відчинені двері",
+    "intel.traps": "Пастки на дверях",
+    "intel.trapTypes": "Типи пасток",
+    "intel.none": "Немає",
+    "intel.noData": "Для цієї мапи даних поки немає",
+    "intel.noDifficultyData": "Для цієї складності даних немає",
+    "intel.sample": "Приклад даних",
+    "intel.sampleHint": "Умовні числа, не перевірені в грі",
+    "trapType.tripwire_alarm": "Сигналізація з розтяжкою",
+    "trapType.ir_alarm": "ІЧ-сигналізація",
+    "trapType.flashbang": "Світлошумова граната",
+    "trapType.explosive": "Вибухівка",
+    "trapType.toxic_gas": "Отруйний газ"
   },
   "categories": {
     "base": {

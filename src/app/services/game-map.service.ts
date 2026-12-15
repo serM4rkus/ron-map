@@ -6,6 +6,7 @@ import { Logger } from '../utils/logger.util';
 import { MarkerType } from '../config/marker-types.config';
 import { getMapById } from '../utils/game-maps.utils';
 import { PersonalMarkersService } from './personal-markers.service';
+import { DOOR_TRAP_TYPES } from '../config/difficulties.config';
 
 // Re-export for convenience
 export type { GameMapMetadata } from '../config/game-maps-metadata.config';
@@ -62,11 +63,32 @@ export interface MapObjective {
   floorName?: string; // Name of the floor where objective is located
 }
 
+export type IntelCount = number | [number, number];
+export { DOOR_TRAP_TYPES };
+export type DoorTrapType = typeof DOOR_TRAP_TYPES[number];
+
+export interface DifficultyIntel {
+  suspects?: IntelCount;
+  civilians?: IntelCount;
+  lockedDoorsPercent?: number;
+  openDoorsPercent?: number;
+  traps?: IntelCount;
+  trapTypes?: DoorTrapType[];
+}
+
+export interface MapIntel {
+  isExample?: boolean;
+  casual?: DifficultyIntel;
+  standard?: DifficultyIntel;
+  hard?: DifficultyIntel;
+}
+
 export interface GameMapConfig {
   markers: GameMarker[];
   layers?: MapLayer[];
   objectives?: MapObjective[];
   placeholderImage?: string; // Used when map is under construction
+  intel?: MapIntel;
 }
 
 @Injectable({

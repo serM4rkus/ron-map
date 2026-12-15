@@ -89,5 +89,32 @@
       ],
       "floorName": "Ground Floor"
     }
-  ]
+  ],
+  "intel": {
+    "isExample": true,
+    "casual": {
+      "suspects": [3, 4],
+      "civilians": [2, 4],
+      "lockedDoorsPercent": 10,
+      "openDoorsPercent": 50,
+      "traps": 0,
+      "trapTypes": []
+    },
+    "standard": {
+      "suspects": [4, 6],
+      "civilians": [2, 4],
+      "lockedDoorsPercent": 20,
+      "openDoorsPercent": 40,
+      "traps": [0, 1],
+      "trapTypes": ["tripwire_alarm"]
+    },
+    "hard": {
+      "suspects": [6, 8],
+      "civilians": [3, 5],
+      "lockedDoorsPercent": 30,
+      "openDoorsPercent": 30,
+      "traps": [1, 2],
+      "trapTypes": ["tripwire_alarm", "flashbang"]
+    }
+  }
 }

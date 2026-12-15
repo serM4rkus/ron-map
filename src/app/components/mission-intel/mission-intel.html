@@ -1,0 +1,80 @@
+<section class="mission-intel" [class.collapsed]="!isExpanded">
+  <header class="intel-header">
+    <button
+      type="button"
+      class="intel-collapse-btn"
+      (click)="toggleExpanded()"
+      [title]="translate(isExpanded ? 'ui.collapse' : 'ui.expand')"
+      [attr.aria-expanded]="isExpanded"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        [class.rotated]="!isExpanded">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
+    <h4>{{ translate('intel.title') }}</h4>
+    @if (intel?.isExample) {
+    <span class="sample-badge" [title]="translate('intel.sampleHint')">{{ translate('intel.sample') }}</span>
+    }
+  </header>
+  <div class="intel-content" [class.content-collapsed]="!isExpanded">
+    @if (!intel) {
+    <p class="intel-message">{{ translate('intel.noData') }}</p>
+    } @else {
+    <div class="difficulty-tabs" role="tablist" [attr.aria-label]="translate('intel.title')">
+      @for (difficulty of difficulties; track difficulty.id) {
+      <button
+        type="button"
+        role="tab"
+        [id]="'intel-tab-' + difficulty.id"
+        [attr.aria-controls]="'intel-panel-' + difficulty.id"
+        [attr.aria-selected]="activeDifficulty === difficulty.id"
+        [attr.tabindex]="activeDifficulty === difficulty.id ? 0 : -1"
+        [style.--difficulty-color]="difficulty.color"
+        [class.active]="activeDifficulty === difficulty.id"
+        (click)="selectDifficulty($any(difficulty.id))"
+        (keydown)="onTabKeydown($event)"
+      >{{ translate('difficulty.' + difficulty.id) }}</button>
+      }
+    </div>
+    @if (difficultyIntel; as data) {
+    <div
+      class="intel-panel"
+      role="tabpanel"
+      [id]="'intel-panel-' + activeDifficulty"
+      [attr.aria-labelledby]="'intel-tab-' + activeDifficulty"
+    >
+      <dl class="intel-rows">
+        <div><dt>{{ translate('intel.suspects') }}</dt><dd>{{ formatCount(data.suspects) }}</dd></div>
+        <div><dt>{{ translate('intel.civilians') }}</dt><dd>{{ formatCount(data.civilians) }}</dd></div>
+        <div><dt>{{ translate('intel.lockedDoors') }}</dt><dd>{{ formatPercent(data.lockedDoorsPercent) }}</dd></div>
+        <div><dt>{{ translate('intel.openDoors') }}</dt><dd>{{ formatPercent(data.openDoorsPercent) }}</dd></div>
+        <div><dt>{{ translate('intel.traps') }}</dt><dd>{{ formatCount(data.traps) }}</dd></div>
+        <div class="trap-row">
+          <dt>{{ translate('intel.trapTypes') }}</dt>
+          <dd>
+            @if (data.trapTypes === undefined) {
+            —
+            } @else if (data.trapTypes.length === 0) {
+            {{ translate('intel.none') }}
+            } @else {
+            <span class="trap-chips">
+              @for (trapType of data.trapTypes; track trapType) {
+              <span class="trap-chip">{{ translateTrapType(trapType) }}</span>
+              }
+            </span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </div>
+    } @else {
+    <div class="intel-panel" role="tabpanel"
+      [id]="'intel-panel-' + activeDifficulty"
+      [attr.aria-labelledby]="'intel-tab-' + activeDifficulty">
+      <p class="intel-message">{{ translate('intel.noDifficultyData') }}</p>
+    </div>
+    }
+    }
+  </div>
+</section>

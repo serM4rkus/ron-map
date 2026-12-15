@@ -246,7 +246,24 @@
     "plan.copied": "Kopiert!",
     "plan.copyFallback": "Diesen Link manuell kopieren.",
     "plan.longWarning": "Der Link ist länger als 8000 Zeichen; manche Apps kürzen ihn möglicherweise.",
-    "plan.invalid": "Dieser Freigabelink ist ungültig oder beschädigt."
+    "plan.invalid": "Dieser Freigabelink ist ungültig oder beschädigt.",
+    "intel.title": "Missionsaufklärung",
+    "intel.suspects": "Verdächtige",
+    "intel.civilians": "Zivilisten",
+    "intel.lockedDoors": "Verschlossene Türen",
+    "intel.openDoors": "Offene Türen",
+    "intel.traps": "Türfallen",
+    "intel.trapTypes": "Fallentypen",
+    "intel.none": "Keine",
+    "intel.noData": "Noch keine Aufklärungsdaten für diese Karte",
+    "intel.noDifficultyData": "Keine Daten für diesen Schwierigkeitsgrad",
+    "intel.sample": "Beispieldaten",
+    "intel.sampleHint": "Beispielwerte, im Spiel nicht verifiziert",
+    "trapType.tripwire_alarm": "Alarm mit Stolperdraht",
+    "trapType.ir_alarm": "IR-Alarm",
+    "trapType.flashbang": "Blendgranate",
+    "trapType.explosive": "Sprengstoff",
+    "trapType.toxic_gas": "Giftgas"
   },
   "categories": {
     "base": {
