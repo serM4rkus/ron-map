@@ -1,35 +1,15 @@
-import { Pipe, PipeTransform, ChangeDetectorRef, OnDestroy } from '@angular/core';
+import { Pipe, PipeTransform } from '@angular/core';
 import { LanguageService } from '../services/language.service';
-import { Subscription } from 'rxjs';
 
 @Pipe({
   name: 'translate',
   standalone: true,
   pure: false
 })
-export class TranslatePipe implements PipeTransform, OnDestroy {
-  private subscription: Subscription | null = null;
-  private lastKey: string = '';
-  private lastValue: string = '';
+export class TranslatePipe implements PipeTransform {
+  constructor(private readonly languageService: LanguageService) {}
 
-  constructor(
-    private languageService: LanguageService,
-    private changeDetector: ChangeDetectorRef
-  ) {
-    this.subscription = this.languageService.currentLanguage$.subscribe(() => {
-      this.changeDetector.markForCheck();
-    });
-  }
-
-  transform(key: string): string {
-    if (key !== this.lastKey) {
-      this.lastKey = key;
-      this.lastValue = this.languageService.translate(key);
-    }
-    return this.lastValue;
-  }
-
-  ngOnDestroy(): void {
-    this.subscription?.unsubscribe();
+  transform(key: string, params?: Record<string, string | number>): string {
+    return this.languageService.translate(key, params);
   }
 }

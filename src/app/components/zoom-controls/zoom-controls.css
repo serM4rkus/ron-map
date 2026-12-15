@@ -32,6 +32,15 @@
   transition: all var(--transition-normal);
 }
 
+.rotation-buttons {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.rotation-buttons .material-icons {
+  font-size: 20px;
+}
+
 .zoom-btn:hover:not(:disabled) {
   background: var(--bg-primary-intense);
   border-color: var(--color-primary);

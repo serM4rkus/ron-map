@@ -2,16 +2,18 @@
   <div class="page-content">
     <header class="header">
       <div class="background">
-        <img src="./ready-or-not-background.webp" alt="background">
+        <img src="./ready-or-not-background.webp" [alt]="'home.backgroundAlt' | translate">
       </div>
       <div class="logo-section">
         <img src="./ReadyOrMaps.webp" alt="Ready or Maps Logo" class="logo">
         <h1>Ready or Maps</h1>
-        <p class="tagline">Fan made project to plan your game runs in Ready or Not and find some hidden details.</p>
+        <p class="tagline">{{ 'home.tagline' | translate }}</p>
       </div>
       <div class="top-btn">
-        <!-- <app-language-switcher></app-language-switcher> -->
+        <app-language-switcher></app-language-switcher>
+        @defer (on idle) {
         <app-random-challenge [maps]="allMaps"></app-random-challenge>
+        }
         <button class="about-button" (click)="navigateToAbout()" [title]="'about' | translate">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10"></circle>
@@ -34,12 +36,12 @@
           <input
             type="text"
             class="search-input"
-            placeholder="Search maps by name or description..."
-            [(ngModel)]="searchQuery"
-            (input)="onSearchChange()"
+            [placeholder]="'home.searchPlaceholder' | translate"
+            [value]="searchQuery"
+            (input)="onSearchInput($event)"
           >
           @if (searchQuery) {
-          <button class="clear-button" (click)="clearSearch()" title="Clear search">
+          <button class="clear-button" (click)="clearSearch()" [title]="'home.clearSearch' | translate">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -49,24 +51,24 @@
         </div>
 
         <div class="control-buttons">
-          <span class="results-count">{{ totalMapsCount }} maps</span>
-          <button class="control-btn" (click)="toggleAllCategories()" [title]="allCollapsed ? 'Expand all categories' : 'Collapse all categories'">
+          <span class="results-count">{{ 'home.mapCount' | translate: { count: totalMapsCount } }}</span>
+          <button class="control-btn" (click)="toggleAllCategories()" [title]="allCollapsed ? ('home.expandAllCategories' | translate) : ('home.collapseAllCategories' | translate)">
             @if (allCollapsed) {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="18 15 12 9 6 15"></polyline>
             </svg>
-            <span>Expand All</span>
+            <span>{{ 'home.expandAll' | translate }}</span>
             } @else {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
-            <span>Collapse All</span>
+            <span>{{ 'home.collapseAll' | translate }}</span>
             }
           </button>
           <button
             class="control-btn view-toggle"
             (click)="toggleViewMode()"
-            [title]="viewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view'"
+            [title]="viewMode === 'grid' ? ('home.switchToList' | translate) : ('home.switchToGrid' | translate)"
           >
             @if (viewMode === 'grid') {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -77,7 +79,7 @@
               <line x1="3" y1="12" x2="3.01" y2="12"></line>
               <line x1="3" y1="18" x2="3.01" y2="18"></line>
             </svg>
-            <span>List View</span>
+            <span>{{ 'home.listView' | translate }}</span>
             } @else {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="3" width="7" height="7"></rect>
@@ -85,7 +87,7 @@
               <rect x="14" y="14" width="7" height="7"></rect>
               <rect x="3" y="14" width="7" height="7"></rect>
             </svg>
-            <span>Grid View</span>
+            <span>{{ 'home.gridView' | translate }}</span>
             }
           </button>
         </div>
@@ -99,8 +101,8 @@
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.35-4.35"></path>
         </svg>
-        <h3>No maps found</h3>
-        <p>Try adjusting your search terms</p>
+        <h3>{{ 'home.noMapsFound' | translate }}</h3>
+        <p>{{ 'home.adjustSearch' | translate }}</p>
       </div>
       }
 
@@ -108,9 +110,9 @@
       <div class="category-group">
         <div class="category-header" (click)="toggleCategory(group)">
           <div class="category-info">
-            <h2>{{ group.category.displayName }}</h2>
+            <h2>{{ categoryInfo(group.category.id).displayName }}</h2>
             <span class="category-badge" [style.background-color]="group.category.badgeColor">
-              {{ group.maps.length }} maps
+              {{ 'home.mapCount' | translate: { count: group.maps.length } }}
             </span>
           </div>
           <button class="collapse-btn" [class.collapsed]="group.collapsed">
@@ -126,7 +128,8 @@
           <div class="map-card" (click)="navigateToMap(map)">
             <div class="map-preview">
               @if (map.preview_picture) {
-              <img [src]="map.preview_picture" [alt]="map.name" loading="lazy">
+              <img [src]="map.preview_picture" [alt]="map.name" loading="lazy" width="720" height="360"
+                decoding="async">
               } @else {
               <div class="map-preview-placeholder">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -145,14 +148,14 @@
                   <svg class="tools-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
                   </svg>
-                  <span>Under Construction</span>
+                <span>{{ 'ui.underConstruction' | translate }}</span>
                 </div>
               </div>
               }
             </div>
             <div class="map-info">
               <h3 class="map-name">{{ map.name }}</h3>
-              <p class="map-description">{{ map.description }}</p>
+              <p class="map-description">{{ mapDescription(map) }}</p>
             </div>
           </div>
           }
@@ -164,27 +167,27 @@
 
     <footer class="footer">
       <div class="copyright">
-        <h3>© Copyright</h3>
+        <h3>{{ 'legal.copyright' | translate }}</h3>
         <p>
-          Ready or Not is a trademark of
+          {{ 'legal.trademark' | translate }}
           <a href="https://voidinteractive.net/" target="_blank" rel="noopener noreferrer">VOID Interactive</a>.
-          This is a fan-made project.
+          {{ 'legal.fanProject' | translate }}
         </p>
 
         <div class="credits">
-          <p>Site development and design by <strong>serM4rkus</strong></p>
-          <p>Part blueprints development and design by <strong>Relict_UA</strong></p>
-          <p>Part blueprints development and design by <strong>eNex and Daan</strong></p>
+          <p>{{ 'legal.siteCredits' | translate }} <strong>serM4rkus</strong></p>
+          <p>{{ 'legal.blueprintCredits' | translate }} <strong>Relict_UA</strong></p>
+          <p>{{ 'legal.blueprintCredits' | translate }} <strong>eNex and Daan</strong></p>
           <p>
             <a href="http://steamcommunity.com/sharedfiles/filedetails/?id=3137562299" target="_blank"
               rel="noopener noreferrer">
-              Ready or Not blueprints Steam Guide
+              {{ 'legal.steamGuide' | translate }}
             </a>
           </p>
           <p style="margin-top: 15px;">© 2026 Ready or Maps.</p>
         </div>
 
-        <p class="last-updated"><strong>Last Updated:</strong> March 2026</p>
+        <p class="last-updated"><strong>{{ 'legal.lastUpdated' | translate }}</strong> March 2026</p>
       </div>
     </footer>
   </div>

@@ -21,6 +21,20 @@
   z-index: var(--z-dropdown);
 }
 
+.marker-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+}
+
+.marker-wrapper:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
 /* Updated marker icon styling for Material Icons - Made smaller */
 .marker-icon {
   width: var(--marker-size);
@@ -33,6 +47,22 @@
   align-items: center;
   justify-content: center;
   position: relative;
+}
+
+.marker-personal .marker-icon {
+  outline: 2px dashed #fff;
+  outline-offset: 2px;
+}
+
+.marker-delete-btn {
+  display: block;
+  margin: var(--spacing-md) auto 0;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border: 1px solid var(--border-color-danger);
+  border-radius: var(--border-radius-md);
+  background: rgba(var(--color-danger-rgb), 0.2);
+  color: var(--color-danger-light);
+  cursor: pointer;
 }
 
 .marker-icon .material-icons {

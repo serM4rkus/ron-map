@@ -1,27 +1,57 @@
 <div class="marker-form-overlay" (click)="onClose()">
-  <div class="marker-form" (click)="$event.stopPropagation()">
-    <button class="close-icon-btn" (click)="onClose()" title="Close">×</button>
-    <h3>{{ translate('addNewMarker') || 'Add New Marker' }}</h3>
+  <section class="marker-form" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <button type="button" class="close-icon-btn" (click)="onClose()" [title]="translate('close')">×</button>
+    <h3>{{ translate('markerSnippet') }}</h3>
     <p>{{ translate('coordinates') || 'Coordinates' }}: ({{ x }}, {{ y }})</p>
     
     <div class="marker-form-field">
-      <label for="marker-title">{{ translate('title') || 'Title' }} *</label>
+      <label for="marker-id">{{ translate('id') }}</label>
+      <input type="text" id="marker-id" [(ngModel)]="id" />
+    </div>
+
+    <div class="marker-form-field">
+      <label for="marker-title">{{ translate('title') }} *</label>
       <input 
         type="text" 
         id="marker-title" 
         [(ngModel)]="title" 
-        placeholder="Enter marker title"
+        [placeholder]="translate('enterMarkerTitle')"
         required
       />
     </div>
 
     <div class="marker-form-field">
-      <label for="marker-description">{{ translate('description') || 'Description' }}</label>
+      <label for="marker-type">{{ translate('type') }}</label>
+      <select id="marker-type" [ngModel]="type" (ngModelChange)="onTypeChange($event)">
+        @for (markerType of markerTypes; track markerType.type) {
+        <option [value]="markerType.type">{{ markerType.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="marker-form-field">
+      <label for="marker-description">{{ translate('description') }}</label>
       <textarea 
         id="marker-description" 
         [(ngModel)]="description" 
-        placeholder="Enter marker description (optional)"
+        [placeholder]="translate('enterMarkerDescription')"
       ></textarea>
     </div>
-  </div>
+
+    @if (validationMessage) {
+    <p class="marker-form-error" role="alert">{{ validationMessage }}</p>
+    }
+
+    <h4>{{ translate('jsonPreview') }}</h4>
+    <pre class="marker-json-preview">{{ snippetJson }}</pre>
+
+    @if (copyStatus) {
+    <p class="marker-copy-status" role="status">{{ copyStatus }}</p>
+    }
+
+    <div class="marker-form-actions">
+      <button type="button" class="marker-form-cancel" (click)="onClose()">{{ translate('close') }}</button>
+      <button type="button" class="marker-form-save" (click)="onCopy()">{{ translate('copy') }}</button>
+    </div>
+  </section>
 </div>

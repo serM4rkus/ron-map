@@ -1,6 +1,6 @@
-<svg class="drawing-layer" viewBox="0 0 100 100" preserveAspectRatio="none" [style.pointer-events]="isDrawingMode ? 'none' : 'auto'">
+<svg class="drawing-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
   <!-- Completed lines -->
-  @for (line of drawnLines; track $index) {
+  @for (line of drawnLines; track line.id) {
     <path 
       [attr.d]="line.path | drawingPath" 
       [attr.stroke]="line.color" 

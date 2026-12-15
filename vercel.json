@@ -7,25 +7,16 @@
   "rewrites": [
     {
       "source": "/:path(.*)",
-      "destination": "/index.html"
+      "destination": "/index.csr.html"
     }
   ],
   "headers": [
-    {
-      "source": "/assets/:path(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
     {
       "source": "/:dir(maps|weapons|svg)/:file(.*)",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     },
@@ -34,7 +25,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     },

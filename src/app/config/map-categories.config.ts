@@ -98,6 +98,15 @@ export const MAP_CATEGORIES = {
     description: 'Boiling Water expansion pack missions',
     badgeColor: '#ea580c',
     order: 5
+  },
+  // The Fifth Gate DLC.
+  'the-fifth-gate': {
+    id: 'the-fifth-gate',
+    displayName: 'The Fifth Gate DLC',
+    shortName: 'DLC4',
+    description: 'The Fifth Gate expansion pack missions',
+    badgeColor: '#be123c',
+    order: 6
   }
   // Add more DLC categories here - no need to update types!
   // 'dlc-special-ops': { id: 'dlc-special-ops', displayName: 'Special Ops DLC', badgeColor: '#059669', ... },

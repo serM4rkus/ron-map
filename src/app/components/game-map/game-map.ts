@@ -1,12 +1,15 @@
 import { Component, OnInit, ViewChild, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { GameMapService, GameMapConfig, GameMarker, GameMapMetadata } from '../../services/game-map.service';
-import { LanguageService } from '../../services/language.service';
 import { DrawingService } from '../../services/drawing.service';
 import { MapInteractionService } from '../../services/map-interaction.service';
 import { MapStateService } from '../../services/map-state.service';
+import { LanguageService } from '../../services/language.service';
+import { getMarkerConfig } from '../../config/marker-types.config';
+import { decodePlan, encodePlan } from '../../utils/plan-codec.util';
+import type { SharedPlan } from '../../utils/plan-codec.util';
 import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { MapSelectorComponent } from '../map-selector/map-selector';
@@ -17,6 +20,11 @@ import { MapLegendComponent } from '../map-legend/map-legend';
 import { MarkerFormComponent } from '../marker-form/marker-form';
 import { ObjectivesComponent } from '../objectives/objectives';
 import { RandomChallengeComponent } from '../random-challenge/random-challenge';
+
+type PlanModalState =
+  | { kind: 'share'; url: string; drawingCount: number; markerCount: number; copied: boolean; copyFallback: boolean }
+  | { kind: 'import'; plan: SharedPlan; drawingCount: number; markerCount: number; skipped: number }
+  | { kind: 'invalid' };
 
 @Component({
   selector: 'app-game-map',
@@ -38,6 +46,7 @@ import { RandomChallengeComponent } from '../random-challenge/random-challenge';
 export class GameMapComponent implements OnInit, OnDestroy {
   @ViewChild(MapViewerComponent, { static: false }) mapViewerComponent!: MapViewerComponent;
 
+  readonly baseScale = 0.75;
   currentMap: GameMapConfig | null = null;
   currentMapMetadata: GameMapMetadata | null = null;
   markers: GameMarker[] = [];
@@ -46,9 +55,13 @@ export class GameMapComponent implements OnInit, OnDestroy {
 
   // UI State from MapStateService
   showMarkerForm = false;
+  isAddMarkerMode = false;
+  selectedUserMarkerType: string | null = null;
   newMarkerX = 0;
   newMarkerY = 0;
+  newMarkerLayerId: string | null = null;
   legendItems: LegendItem[] = [];
+  isEditMode = false;
 
   // Drawing properties from DrawingService
   isDrawingMode = false;
@@ -60,39 +73,49 @@ export class GameMapComponent implements OnInit, OnDestroy {
 
   // Interaction properties from MapInteractionService
   zoomLevel = 1;
+  rotation: 0 | 90 | 180 | 270 = 0;
   minZoom = 0.5;
   maxZoom = 3;
   isPanning = false;
+  isTouching = false;
   panOffsetX = 0;
   panOffsetY = 0;
   hasMoved = false;
 
   // Loading state
   isLoading = false;
+  loadError: string | null = null;
 
   // Random Challenge modal state
   isChallengeModalOpen = false;
 
   // Mobile sidebar state
   isSidebarCollapsed = false;
+  planModal: PlanModalState | null = null;
+  private pendingSharePayload: string | null = null;
 
   // Touch tracking
   private touchStartX = 0;
   private touchStartY = 0;
   private touchMoved = false;
+  private drawingTouchId: number | null = null;
+  private isTouchDrawingGesture = false;
+  private pinchTouchIds: number[] = [];
+  private drawingRect?: DOMRect;
 
   private readonly destroy$ = new Subject<void>();
+  private lastRequestedMapId: string | null = null;
 
   // Conditional event listeners for better performance
   private mouseMoveListener?: (e: MouseEvent) => void;
   private mouseUpListener?: (e: MouseEvent) => void;
   private touchMoveListener?: (e: TouchEvent) => void;
   private touchEndListener?: (e: TouchEvent) => void;
+  private touchCancelListener?: () => void;
   private listenersAttached = false;
 
   constructor(
     private readonly gameMapService: GameMapService,
-    private readonly languageService: LanguageService,
     private readonly drawingService: DrawingService,
     private readonly mapInteractionService: MapInteractionService,
     private readonly mapStateService: MapStateService,
@@ -101,11 +124,23 @@ export class GameMapComponent implements OnInit, OnDestroy {
     private readonly route: ActivatedRoute,
     private readonly meta: Meta,
     private readonly titleService: Title,
+    private readonly languageService: LanguageService,
+    @Inject(DOCUMENT) private readonly document: Document,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
   ngOnInit(): void {
     this.availableMaps = this.gameMapService.getAvailableMaps();
+    this.mapInteractionService.setViewportProvider(() => {
+      const container = this.mapViewerComponent?.mapContainer?.nativeElement as HTMLElement | undefined;
+      const imageWrapper = container?.querySelector<HTMLElement>('.image-wrapper');
+      if (!imageWrapper) return null;
+      return {
+        width: imageWrapper.offsetWidth,
+        height: imageWrapper.offsetHeight,
+        baseScale: this.baseScale
+      };
+    });
 
     // Subscribe to route parameters to load map from URL
     this.route.paramMap
@@ -124,6 +159,25 @@ export class GameMapComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.route.queryParamMap
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(params => {
+        this.isEditMode = params.get('edit') === '1';
+        this.cdr.markForCheck();
+      });
+
+    this.route.fragment
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(fragment => {
+        if (!isPlatformBrowser(this.platformId) || !fragment?.startsWith('plan=')) return;
+        this.pendingSharePayload = fragment.slice(5);
+        this.openPendingPlan();
+      });
+
+    this.languageService.currentLanguage$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.updateMetaTags());
+
     // Merge all observables into a single subscription to reduce change detection cycles
     combineLatest([
       this.gameMapService.currentMap$,
@@ -131,6 +185,7 @@ export class GameMapComponent implements OnInit, OnDestroy {
       this.gameMapService.markers$,
       this.gameMapService.selectedMarker$,
       this.gameMapService.loading$,
+      this.gameMapService.error$,
       this.mapInteractionService.state$,
       this.drawingService.drawingState$,
       this.mapStateService.uiState$
@@ -142,6 +197,7 @@ export class GameMapComponent implements OnInit, OnDestroy {
         markers,
         selectedMarker,
         loading,
+        loadError,
         interactionState,
         drawingState,
         uiState
@@ -169,12 +225,15 @@ export class GameMapComponent implements OnInit, OnDestroy {
 
         // Loading
         this.isLoading = loading;
+        this.loadError = loadError;
 
         // Interaction state
         this.zoomLevel = interactionState.zoomLevel;
+        this.rotation = interactionState.rotation;
         this.panOffsetX = interactionState.panOffsetX;
         this.panOffsetY = interactionState.panOffsetY;
         this.isPanning = interactionState.isPanning;
+        this.isTouching = interactionState.isTouching;
         this.hasMoved = interactionState.hasMoved;
 
         // Drawing state
@@ -188,7 +247,13 @@ export class GameMapComponent implements OnInit, OnDestroy {
         this.showMarkerForm = uiState.showMarkerForm;
         this.newMarkerX = uiState.newMarkerX;
         this.newMarkerY = uiState.newMarkerY;
+        this.newMarkerLayerId = uiState.newMarkerLayerId;
+        this.selectedUserMarkerType = uiState.selectedUserMarkerType;
         this.legendItems = uiState.legendItems;
+        this.isAddMarkerMode = uiState.isAddMarkerMode;
+
+        if (mapChanged) this.mapInteractionService.resetRotation();
+        this.openPendingPlan();
 
         // Trigger change detection once for all updates
         this.cdr.markForCheck();
@@ -222,9 +287,141 @@ export class GameMapComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.detachMouseListeners();
+    if (this.isTouchDrawingGesture || this.mapInteractionService.getState().isTouching) {
+      this.finishTouchGesture();
+    } else {
+      this.detachMouseListeners();
+    }
+    this.mapInteractionService.setViewportProvider(null);
+    this.drawingRect = undefined;
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  private async openPendingPlan(): Promise<void> {
+    const payload = this.pendingSharePayload;
+    if (!payload || !this.currentMap || !this.currentMapMetadata) return;
+    if (this.lastRequestedMapId && this.currentMapMetadata.id !== this.lastRequestedMapId) return;
+    this.pendingSharePayload = null;
+    try {
+      const decoded = await decodePlan(payload);
+      const layerIds = this.currentMap.layers?.map(layer => layer.id) ?? [];
+      let skipped = 0;
+      const keepLayer = (layerId: string | null): boolean => {
+        if (layerIds.length === 0) return true;
+        if (layerId === null || !layerIds.includes(layerId)) {
+          skipped++;
+          return false;
+        }
+        return true;
+      };
+      const plan: SharedPlan = {
+        drawings: decoded.drawings.filter(drawing => keepLayer(drawing.layerId))
+          .map(drawing => ({ ...drawing, layerId: layerIds.length ? drawing.layerId : null })),
+        markers: decoded.markers.filter(marker => keepLayer(marker.layerId))
+          .map(marker => ({ ...marker, layerId: layerIds.length ? marker.layerId : null }))
+      };
+      this.planModal = {
+        kind: 'import',
+        plan,
+        drawingCount: decoded.drawings.length,
+        markerCount: decoded.markers.length,
+        skipped
+      };
+    } catch {
+      this.planModal = { kind: 'invalid' };
+    }
+    this.cdr.markForCheck();
+  }
+
+  async onSharePlan(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId) || !this.currentMapMetadata) return;
+    const drawings = this.drawingService.getDrawingsForMap(this.currentMapMetadata.id);
+    const markers = this.markers.filter(marker => marker.isPersonal);
+    if (drawings.length + markers.length === 0) return;
+    const plan: SharedPlan = {
+      drawings: drawings.map(({ layerId, color, type, path }) => ({
+        layerId: layerId ?? null,
+        color,
+        type,
+        path
+      })),
+      markers: markers.map(marker => ({
+        layerId: marker.layerId ?? null,
+        type: marker.type,
+        x: marker.x,
+        y: marker.y,
+        title: marker.title
+      }))
+    };
+    let payload: string;
+    try {
+      payload = await encodePlan(plan);
+    } catch {
+      this.planModal = { kind: 'invalid' };
+      this.cdr.markForCheck();
+      return;
+    }
+    const url = new URL(this.document.location.href);
+    url.hash = '';
+    url.hash = `plan=${payload}`;
+    this.planModal = {
+      kind: 'share',
+      url: url.toString(),
+      drawingCount: drawings.length,
+      markerCount: markers.length,
+      copied: false,
+      copyFallback: false
+    };
+    this.cdr.markForCheck();
+  }
+
+  async copyShareUrl(input: HTMLInputElement): Promise<void> {
+    const current = this.planModal;
+    if (current?.kind !== 'share') return;
+    input.select();
+    let copied = false;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(current.url);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+    if (this.planModal?.kind !== 'share') return;
+    this.planModal = { ...this.planModal, copied, copyFallback: !copied };
+    this.cdr.markForCheck();
+  }
+
+  selectShareUrl(input: HTMLInputElement): void {
+    input.select();
+  }
+
+  finishPlanImport(mode: 'merge' | 'replace'): void {
+    if (this.planModal?.kind !== 'import' || !this.currentMapMetadata) return;
+    const layerIds = this.currentMap?.layers?.map(layer => layer.id) ?? [];
+    this.drawingService.importDrawings(
+      this.currentMapMetadata.id, this.planModal.plan.drawings, mode, layerIds
+    );
+    this.gameMapService.importPersonalMarkers(this.planModal.plan.markers, mode);
+    this.loadDrawingsForCurrentMap();
+    this.planModal = null;
+    this.clearPlanFragment();
+  }
+
+  closePlanModal(): void {
+    this.planModal = null;
+    this.clearPlanFragment();
+  }
+
+  private clearPlanFragment(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParamsHandling: 'preserve',
+      preserveFragment: false,
+      fragment: undefined,
+      replaceUrl: true
+    });
   }
 
   /**
@@ -238,11 +435,17 @@ export class GameMapComponent implements OnInit, OnDestroy {
     this.mouseUpListener = (e: MouseEvent) => this.handleMouseUp(e);
     this.touchMoveListener = (e: TouchEvent) => this.handleTouchMove(e);
     this.touchEndListener = (e: TouchEvent) => this.handleTouchEnd(e);
+    this.touchCancelListener = () => {
+      if (this.isTouchDrawingGesture || this.mapInteractionService.getState().isTouching) {
+        this.finishTouchGesture();
+      }
+    };
 
     document.addEventListener('mousemove', this.mouseMoveListener);
     document.addEventListener('mouseup', this.mouseUpListener);
     document.addEventListener('touchmove', this.touchMoveListener, { passive: false });
     document.addEventListener('touchend', this.touchEndListener);
+    document.addEventListener('touchcancel', this.touchCancelListener);
 
     this.listenersAttached = true;
   }
@@ -273,11 +476,17 @@ export class GameMapComponent implements OnInit, OnDestroy {
       this.touchEndListener = undefined;
     }
 
+    if (this.touchCancelListener) {
+      document.removeEventListener('touchcancel', this.touchCancelListener);
+      this.touchCancelListener = undefined;
+    }
+
     this.listenersAttached = false;
   }
 
   private updateMetaTags(): void {
     if (this.currentMapMetadata) {
+      const metaDescription = this.languageService.mapMetaDescription(this.currentMapMetadata);
       const canonicalUrl = `https://readyormaps.com/map/${this.currentMapMetadata.route}`;
 
       // Update page title
@@ -289,7 +498,7 @@ export class GameMapComponent implements OnInit, OnDestroy {
       // Update meta description
       this.meta.updateTag({
         name: 'description',
-        content: this.currentMapMetadata.metaDescription
+        content: metaDescription
       });
 
       // Update Open Graph tags for social sharing
@@ -299,7 +508,7 @@ export class GameMapComponent implements OnInit, OnDestroy {
       });
       this.meta.updateTag({
         property: 'og:description',
-        content: this.currentMapMetadata.metaDescription
+        content: metaDescription
       });
       this.meta.updateTag({
         property: 'og:url',
@@ -329,7 +538,7 @@ export class GameMapComponent implements OnInit, OnDestroy {
       });
       this.meta.updateTag({
         name: 'twitter:description',
-        content: this.currentMapMetadata.metaDescription
+        content: metaDescription
       });
 
       // Add structured data
@@ -373,15 +582,13 @@ export class GameMapComponent implements OnInit, OnDestroy {
   }
 
   private updateCanonical(url: string): void {
-    if (isPlatformBrowser(this.platformId)) {
-      let link: HTMLLinkElement | null = document.querySelector('link[rel="canonical"]');
-      if (!link) {
-        link = document.createElement('link');
-        link.setAttribute('rel', 'canonical');
-        document.head.appendChild(link);
-      }
-      link.setAttribute('href', url);
+    let link: HTMLLinkElement | null = this.document.querySelector('link[rel="canonical"]');
+    if (!link) {
+      link = this.document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      this.document.head.appendChild(link);
     }
+    link.setAttribute('href', url);
   }
 
   private addStructuredData(canonicalUrl: string): void {
@@ -392,7 +599,7 @@ export class GameMapComponent implements OnInit, OnDestroy {
       '@type': 'WebPage',
       'name': `${this.currentMapMetadata.name} - Ready or Maps`,
       'url': canonicalUrl,
-      'description': this.currentMapMetadata.metaDescription,
+      'description': this.languageService.mapMetaDescription(this.currentMapMetadata),
       'isPartOf': {
         '@type': 'WebSite',
         'name': 'Ready or Maps',
@@ -428,7 +635,7 @@ export class GameMapComponent implements OnInit, OnDestroy {
       '@context': 'https://schema.org',
       '@type': 'Article',
       'headline': `${this.currentMapMetadata.name} - Interactive Map`,
-      'description': this.currentMapMetadata.metaDescription,
+      'description': this.languageService.mapMetaDescription(this.currentMapMetadata),
       'url': canonicalUrl,
       'datePublished': '2024-01-01',
       'dateModified': new Date().toISOString().split('T')[0],
@@ -466,8 +673,15 @@ export class GameMapComponent implements OnInit, OnDestroy {
 
   // Map Selection
   loadMap(mapId: string): void {
+    this.lastRequestedMapId = mapId;
     this.gameMapService.loadMap(mapId);
     this.gameMapService.selectMarker(null);
+  }
+
+  retryLoad(): void {
+    if (this.lastRequestedMapId) {
+      this.loadMap(this.lastRequestedMapId);
+    }
   }
 
   onMapSelected(mapId: string): void {
@@ -490,13 +704,40 @@ export class GameMapComponent implements OnInit, OnDestroy {
     this.mapInteractionService.zoomOut();
   }
 
+  onRotateLeft(): void {
+    this.mapInteractionService.rotateLeft();
+  }
+
+  onRotateRight(): void {
+    this.mapInteractionService.rotateRight();
+  }
+
   onResetZoom(): void {
     this.mapInteractionService.resetZoom();
   }
 
+  private getCanvasCenter(): { x: number; y: number } {
+    const container = this.mapViewerComponent?.mapContainer?.nativeElement as HTMLElement | undefined;
+    if (container) {
+      const rect = container.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2
+      };
+    }
+    return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  }
+
   onMouseWheel(event: WheelEvent): void {
+    this.drawingRect = undefined;
     event.preventDefault();
-    this.mapInteractionService.handleMouseWheel(event.deltaY);
+    const center = this.getCanvasCenter();
+    this.mapInteractionService.handleMouseWheel(
+      event.deltaY,
+      event.deltaMode,
+      event.clientX - center.x,
+      event.clientY - center.y
+    );
   }
 
   // Layer Selection
@@ -513,20 +754,32 @@ export class GameMapComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const visibleLayer = this.currentMap.layers?.find(l => l.visible);
-    if (visibleLayer && this.currentMapMetadata) {
-      const drawings = this.drawingService.getDrawingsForMapAndLayer(
-        this.currentMapMetadata.id,
-        visibleLayer.id
-      );
-      this.drawnLines = drawings;
-      this.cdr.markForCheck();
+    if (!this.currentMapMetadata) return;
+    const layers = this.currentMap.layers;
+    if (!layers?.length) {
+      this.drawnLines = this.drawingService.getDrawingsForMap(this.currentMapMetadata.id);
+    } else {
+      const visibleLayer = layers.find(layer => layer.visible);
+      this.drawnLines = visibleLayer
+        ? this.drawingService.getDrawingsForMapAndLayer(this.currentMapMetadata.id, visibleLayer.id)
+        : [];
     }
+    this.cdr.markForCheck();
   }
 
   // Drawing Tools
   onDrawingModeToggled(enabled: boolean): void {
+    if (!enabled) this.drawingRect = undefined;
+    if (enabled) this.mapStateService.setAddMarkerMode(false);
     this.drawingService.setDrawingMode(enabled);
+  }
+
+  onAddMarkerModeToggled(enabled: boolean): void {
+    if (enabled) {
+      this.drawingRect = undefined;
+      this.drawingService.setDrawingMode(false);
+    }
+    this.mapStateService.setAddMarkerMode(enabled);
   }
 
   onColorSelected(color: string): void {
@@ -548,6 +801,26 @@ export class GameMapComponent implements OnInit, OnDestroy {
     }
   }
 
+  onClearPersonalMarkers(): void {
+    this.gameMapService.clearPersonalMarkers();
+  }
+
+  get markerIds(): string[] {
+    return this.currentMap?.markers.map(marker => marker.id) ?? [];
+  }
+
+  get hasPersonalMarkers(): boolean {
+    return this.markers.some(marker => marker.isPersonal);
+  }
+
+  get hasMapDrawings(): boolean {
+    return !!this.currentMapMetadata && this.drawingService.getDrawingsForMap(this.currentMapMetadata.id).length > 0;
+  }
+
+  get shareUrlTooLong(): boolean {
+    return this.planModal?.kind === 'share' && this.planModal.url.length > 8000;
+  }
+
   // Legend
   onLegendItemToggled(itemId: string): void {
     this.mapStateService.toggleLegendItem(itemId);
@@ -561,26 +834,7 @@ export class GameMapComponent implements OnInit, OnDestroy {
     this.mapStateService.hideAllLegendItems();
   }
 
-  // Marker Form
-  onMarkerSaved(data: { x: number; y: number; title: string; description: string; type: string }): void {
-    if (!this.currentMap) return;
-
-    const visibleLayer = this.currentMap.layers?.find(l => l.visible);
-    const newMarker: GameMarker = {
-      id: 'm' + Date.now(),
-      x: data.x,
-      y: data.y,
-      title: data.title,
-      description: data.description,
-      type: data.type as GameMarker['type'],
-      color: this.mapStateService.getColorForType(data.type),
-      layerId: visibleLayer?.id || 'base'
-    };
-
-    this.gameMapService.addMarker(newMarker);
-    this.mapStateService.hideMarkerForm();
-  }
-
+  // Edit-mode marker snippet
   onMarkerFormClosed(): void {
     this.mapStateService.hideMarkerForm();
   }
@@ -600,7 +854,46 @@ export class GameMapComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.mapStateService.showMarkerForm(coords.x, coords.y);
+    const visibleLayer = this.currentMap?.layers?.find(layer => layer.visible);
+    if (this.isEditMode) {
+      this.mapStateService.showMarkerForm(coords.x, coords.y, visibleLayer?.id ?? null);
+      return;
+    }
+
+    if (this.isAddMarkerMode && this.selectedUserMarkerType) {
+      const markerConfig = getMarkerConfig(this.selectedUserMarkerType);
+      const marker: GameMarker = {
+        id: 'p-' + crypto.randomUUID(),
+        x: coords.x,
+        y: coords.y,
+        title: markerConfig.label,
+        type: this.selectedUserMarkerType as GameMarker['type'],
+        ...(visibleLayer ? { layerId: visibleLayer.id } : {})
+      };
+      this.gameMapService.addMarker(marker);
+    }
+  }
+
+  onMarkerDelete(marker: GameMarker): void {
+    this.gameMapService.removeMarker(marker.id);
+  }
+
+  translate(key: string, params?: Record<string, string | number>): string {
+    return this.languageService.translate(key, params);
+  }
+
+  exitEditMode(): void {
+    this.mapStateService.hideMarkerForm();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { edit: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
+
+  onUserMarkerTypeSelected(type: string): void {
+    this.mapStateService.setSelectedUserMarkerType(type);
   }
 
   onMarkerClick(marker: GameMarker): void {
@@ -613,6 +906,8 @@ export class GameMapComponent implements OnInit, OnDestroy {
 
   // Mouse Events for panning and drawing
   onMouseDown(event: MouseEvent): void {
+    if (this.isTouchDrawingGesture) return;
+
     if (event.button === 0) {
       // Attach listeners only when needed
       this.attachMouseListeners();
@@ -621,8 +916,9 @@ export class GameMapComponent implements OnInit, OnDestroy {
         // Start drawing
         const container = this.mapViewerComponent?.mapContainer?.nativeElement as HTMLElement | undefined;
         const rect = this.getTopImageRect(container);
+        this.drawingRect = rect;
         if (rect) {
-          this.drawingService.startDrawing(event.clientX, event.clientY, rect);
+          this.drawingService.startDrawing(event.clientX, event.clientY, rect, this.rotation);
         }
         event.preventDefault();
       } else if (!this.showMarkerForm) {
@@ -638,11 +934,12 @@ export class GameMapComponent implements OnInit, OnDestroy {
    * Only called when listeners are attached (not globally)
    */
   private handleMouseMove(event: MouseEvent): void {
+    if (this.isTouchDrawingGesture) return;
+
     if (this.isDrawing && this.isDrawingMode) {
-      const container = this.mapViewerComponent?.mapContainer?.nativeElement as HTMLElement | undefined;
-      const rect = this.getTopImageRect(container);
+      const rect = this.getDrawingRect();
       if (rect) {
-        this.drawingService.continueDrawing(event.clientX, event.clientY, rect);
+        this.drawingService.continueDrawing(event.clientX, event.clientY, rect, this.rotation);
       }
       event.preventDefault();
     } else if (this.isPanning) {
@@ -656,24 +953,12 @@ export class GameMapComponent implements OnInit, OnDestroy {
    * Only called when listeners are attached (not globally)
    */
   private handleMouseUp(event: MouseEvent): void {
+    if (this.isTouchDrawingGesture) return;
+
     // Detach listeners when mouse is released
     this.detachMouseListeners();
 
-    if (this.isDrawing) {
-      if (this.currentMap && this.currentMapMetadata) {
-        const visibleLayer = this.currentMap.layers?.find(l => l.visible);
-        if (visibleLayer) {
-          const drawing = this.drawingService.finishDrawing(this.currentMapMetadata.id, visibleLayer.id);
-          if (drawing && !this.isEraserMode) {
-            this.drawnLines.push(drawing);
-            this.cdr.markForCheck();
-          } else if (this.isEraserMode) {
-            // Reload drawings after erasing
-            this.loadDrawingsForCurrentMap();
-          }
-        }
-      }
-    }
+    this.finishDrawing();
 
     // Handle pan end and check if it was a click (no movement)
     const wasClick = this.mapInteractionService.endPan();
@@ -682,20 +967,27 @@ export class GameMapComponent implements OnInit, OnDestroy {
     }
   }
 
-  onObjectiveToggled(objectiveId: string): void {
-    if (!this.currentMap || !this.currentMap.objectives) {
+  private finishDrawing(): void {
+    this.drawingRect = undefined;
+    if (!this.isDrawing) return;
+
+    const visibleLayer = this.currentMap?.layers?.find(layer => layer.visible);
+    if (!visibleLayer || !this.currentMapMetadata) {
+      this.drawingService.cancelDrawing();
       return;
     }
 
-    // Find and toggle the objective
-    const objective = this.currentMap.objectives.find(obj => obj.id === objectiveId);
-    if (objective) {
-      objective.completed = !objective.completed;
-      // Create new array reference to trigger OnPush change detection
-      this.currentMap.objectives = [...this.currentMap.objectives];
-      // Trigger change detection
+    const drawing = this.drawingService.finishDrawing(this.currentMapMetadata.id, visibleLayer.id);
+    if (drawing && !this.isEraserMode) {
+      this.drawnLines = [...this.drawnLines, drawing];
       this.cdr.markForCheck();
+    } else if (this.isEraserMode) {
+      this.loadDrawingsForCurrentMap();
     }
+  }
+
+  onObjectiveToggled(objectiveId: string): void {
+    this.gameMapService.toggleObjective(objectiveId);
   }
 
   onObjectiveLocated(event: { markerId: string }): void {
@@ -705,7 +997,30 @@ export class GameMapComponent implements OnInit, OnDestroy {
 
   // Touch Events for mobile support
   onTouchStart(event: TouchEvent): void {
+    if (this.showMarkerForm) return;
+
     this.attachMouseListeners();
+
+    if (this.isTouchDrawingGesture || (this.isDrawingMode && !this.mapInteractionService.getState().isTouching)) {
+      const startsStroke = !this.isTouchDrawingGesture && event.touches.length === 1;
+      this.isTouchDrawingGesture = true;
+      if (startsStroke) {
+        const touch = event.touches[0];
+        const container = this.mapViewerComponent?.mapContainer?.nativeElement as HTMLElement | undefined;
+        const rect = this.getTopImageRect(container);
+        if (rect && rect.width > 0 && rect.height > 0) {
+          this.drawingRect = rect;
+          this.drawingTouchId = touch.identifier;
+          this.drawingService.startDrawing(touch.clientX, touch.clientY, rect, this.rotation);
+        } else {
+          this.drawingRect = undefined;
+        }
+      } else {
+        this.updateTouchDrawing(event.touches);
+      }
+      if (event.cancelable) event.preventDefault();
+      return;
+    }
 
     // Store touch start position
     if (event.touches.length === 1) {
@@ -714,13 +1029,18 @@ export class GameMapComponent implements OnInit, OnDestroy {
       this.touchMoved = false;
     }
 
-    if (!this.showMarkerForm) {
-      this.mapInteractionService.startTouch(event.touches);
-      // Don't preventDefault on touchstart to allow clicks on markers
-    }
+    const center = this.getCanvasCenter();
+    this.mapInteractionService.startTouch(event.touches, center.x, center.y);
+    // Don't preventDefault on touchstart to allow clicks on markers
   }
 
   private handleTouchMove(event: TouchEvent): void {
+    if (this.isTouchDrawingGesture) {
+      this.updateTouchDrawing(event.touches);
+      if (event.cancelable) event.preventDefault();
+      return;
+    }
+
     // Check if touch has moved significantly
     if (event.touches.length === 1) {
       const deltaX = Math.abs(event.touches[0].clientX - this.touchStartX);
@@ -730,7 +1050,8 @@ export class GameMapComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.mapInteractionService.updateTouch(event.touches);
+    const center = this.getCanvasCenter();
+    this.mapInteractionService.updateTouch(event.touches, center.x, center.y);
 
     // Only preventDefault if touch moved (panning/zooming)
     // This allows taps on markers to generate click events
@@ -739,17 +1060,68 @@ export class GameMapComponent implements OnInit, OnDestroy {
     }
   }
 
-  private handleTouchEnd(event: TouchEvent): void {
-    if (event.touches.length > 0) {
-      this.mapInteractionService.updateTouch(event.touches);
+  private updateTouchDrawing(touches: TouchList): void {
+    const touch = Array.from(touches).find(touch => touch.identifier === this.drawingTouchId);
+    if (touch && touches.length === 1 && this.isDrawing && this.isDrawingMode) {
+      const rect = this.getDrawingRect();
+      if (rect && rect.width > 0 && rect.height > 0) {
+        this.drawingService.continueDrawing(touch.clientX, touch.clientY, rect, this.rotation);
+      }
       return;
     }
 
+    this.finishDrawing();
+    this.drawingTouchId = null;
+
+    if (touches.length === 2) {
+      const sameTouches = this.pinchTouchIds.length === 2 &&
+        Array.from(touches).every(touch => this.pinchTouchIds.includes(touch.identifier));
+      const center = this.getCanvasCenter();
+      if (sameTouches && this.mapInteractionService.getState().initialPinchDistance > 0) {
+        this.mapInteractionService.updateTouch(touches, center.x, center.y);
+      } else {
+        this.pinchTouchIds = Array.from(touches, touch => touch.identifier);
+        this.mapInteractionService.startTouch(touches, center.x, center.y);
+      }
+    } else if (this.pinchTouchIds.length > 0) {
+      this.pinchTouchIds = [];
+      this.mapInteractionService.endTouch();
+    }
+  }
+
+  private handleTouchEnd(event: TouchEvent): void {
+    if (event.touches.length > 0) {
+      if (this.isTouchDrawingGesture) {
+        this.updateTouchDrawing(event.touches);
+      } else {
+        const center = this.getCanvasCenter();
+        this.mapInteractionService.updateTouch(event.touches, center.x, center.y);
+      }
+      return;
+    }
+
+    this.finishTouchGesture();
+  }
+
+  private finishTouchGesture(): void {
+    if (this.isTouchDrawingGesture) this.finishDrawing();
+    this.drawingRect = undefined;
+    this.drawingTouchId = null;
+    this.isTouchDrawingGesture = false;
+    this.pinchTouchIds = [];
     this.detachMouseListeners();
     this.mapInteractionService.endTouch();
 
     // Reset touch tracking
     this.touchMoved = false;
+  }
+
+  private getDrawingRect(): DOMRect | undefined {
+    if (!this.drawingRect) {
+      const container = this.mapViewerComponent?.mapContainer?.nativeElement as HTMLElement | undefined;
+      this.drawingRect = this.getTopImageRect(container);
+    }
+    return this.drawingRect;
   }
 
   toggleSidebar(): void {

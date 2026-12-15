@@ -5,8 +5,11 @@ import { MARKER_TYPE_CONFIGS } from '../config/marker-types.config';
 
 export interface MapUIState {
   showMarkerForm: boolean;
+  isAddMarkerMode: boolean;
+  selectedUserMarkerType: string | null;
   newMarkerX: number;
   newMarkerY: number;
+  newMarkerLayerId: string | null;
   legendItems: LegendItem[];
 }
 
@@ -16,8 +19,11 @@ export interface MapUIState {
 export class MapStateService {
   private readonly uiStateSubject = new BehaviorSubject<MapUIState>({
     showMarkerForm: false,
+    isAddMarkerMode: false,
+    selectedUserMarkerType: null,
     newMarkerX: 0,
     newMarkerY: 0,
+    newMarkerLayerId: null,
     legendItems: MARKER_TYPE_CONFIGS.map(config => ({
       id: config.type,
       color: config.color,
@@ -33,13 +39,14 @@ export class MapStateService {
   }
 
   // Marker form management
-  showMarkerForm(x: number, y: number): void {
+  showMarkerForm(x: number, y: number, layerId: string | null = null): void {
     const current = this.uiStateSubject.getValue();
     this.uiStateSubject.next({
       ...current,
       showMarkerForm: true,
       newMarkerX: x,
-      newMarkerY: y
+      newMarkerY: y,
+      newMarkerLayerId: layerId
     });
   }
 
@@ -48,6 +55,24 @@ export class MapStateService {
     this.uiStateSubject.next({
       ...current,
       showMarkerForm: false
+    });
+  }
+
+  setAddMarkerMode(enabled: boolean): void {
+    const current = this.uiStateSubject.getValue();
+    this.uiStateSubject.next({
+      ...current,
+      isAddMarkerMode: enabled,
+      selectedUserMarkerType: enabled ? current.selectedUserMarkerType : null,
+      showMarkerForm: enabled ? current.showMarkerForm : false
+    });
+  }
+
+  setSelectedUserMarkerType(type: string | null): void {
+    const current = this.uiStateSubject.getValue();
+    this.uiStateSubject.next({
+      ...current,
+      selectedUserMarkerType: type
     });
   }
 
@@ -87,10 +112,4 @@ export class MapStateService {
     });
   }
 
-  getColorForType(type: string): string {
-    const legendItem = this.uiStateSubject.getValue().legendItems.find(
-      item => item.id === type
-    );
-    return legendItem?.color || '#667BC6';
-  }
 }

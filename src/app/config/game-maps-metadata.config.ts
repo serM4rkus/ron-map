@@ -1,5 +1,6 @@
-import { GameMapConfig } from '../services/game-map.service';
-import { MapCategoryId } from './map-categories.config';
+import type { GameMapConfig } from '../services/game-map.service';
+import { parseMapConfig } from '../utils/map-config.util';
+import type { MapCategoryId } from './map-categories.config';
 
 /**
  * GAME MAPS METADATA CONFIGURATION
@@ -60,7 +61,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 1,
     category: 'base',
     preview_picture: './maps/1_4U_gas/4U_Gas_Station_preview.webp',
-    loader: () => import('./maps/1_4U_gas.map').then(m => m.MAP_4U_GAS)
+    loader: () => import('./maps/1_4U_gas.json').then(m => parseMapConfig(m.default, '4U_gas'))
   },
   {
     id: '23_mb',
@@ -71,7 +72,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 2,
     category: 'base',
     preview_picture: './maps/2_23_mb/23_Megabytes_a_Second_preview.webp',
-    loader: () => import('./maps/2_23_mb.map').then(m => m.MAP_23_MB)
+    loader: () => import('./maps/2_23_mb.json').then(m => parseMapConfig(m.default, '23_mb'))
   },
   {
     id: '213_park',
@@ -82,7 +83,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 3,
     category: 'base',
     preview_picture: './maps/3_213_park/213_Park_preview.webp',
-    loader: () => import('./maps/3_213_park.map').then(m => m.MAP_213_PARK)
+    loader: () => import('./maps/3_213_park.json').then(m => parseMapConfig(m.default, '213_park'))
   },
   {
     id: 'brixley_talent',
@@ -93,7 +94,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 4,
     category: 'base',
     preview_picture: './maps/4_brixley_talent/brixley_talent_preview.webp',
-    loader: () => import('./maps/4_brixley_talent.map').then(m => m.MAP_BRIXLEY_TALENT)
+    loader: () => import('./maps/4_brixley_talent.json').then(m => parseMapConfig(m.default, 'brixley_talent'))
   },
   {
     id: 'sullivans_slope',
@@ -104,7 +105,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 5,
     category: 'base',
     preview_picture: './maps/5_sullivans_slope/Sullivans slope_preview.webp',
-    loader: () => import('./maps/5_sullivans_slope.map').then(m => m.MAP_SULLIVANS_SLOPE)
+    loader: () => import('./maps/5_sullivans_slope.json').then(m => parseMapConfig(m.default, 'sullivans_slope'))
   },
   {
     id: 'brisa_cove',
@@ -115,7 +116,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 6,
     category: 'base',
     preview_picture: './maps/6_brisa_cove/brisa_cove_preview.webp',
-    loader: () => import('./maps/6_brisa_cove.map').then(m => m.MAP_BRISA_COVE)
+    loader: () => import('./maps/6_brisa_cove.json').then(m => parseMapConfig(m.default, 'brisa_cove'))
   },
   {
     id: 'mindjot',
@@ -126,7 +127,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 7,
     category: 'base',
     preview_picture: './maps/7_mindjot/mindjot_preview.webp',
-    loader: () => import('./maps/7_mindjot.map').then(m => m.MAP_MINDJOT)
+    loader: () => import('./maps/7_mindjot.json').then(m => parseMapConfig(m.default, 'mindjot'))
   },
   {
     id: 'kawayu_beach',
@@ -137,7 +138,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 8,
     category: 'base',
     preview_picture: './maps/8_kawayu_beach/kawayu_beach_preview.webp',
-    loader: () => import('./maps/8_kawayu_beach.map').then(m => m.MAP_KAWAYU_BEACH)
+    loader: () => import('./maps/8_kawayu_beach.json').then(m => parseMapConfig(m.default, 'kawayu_beach'))
   },
   {
     id: 'los_suenos_postal',
@@ -148,7 +149,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 9,
     category: 'base',
     preview_picture: './maps/9_los_suenos_postal/los_suenos_postal_preview.webp',
-    loader: () => import('./maps/9_los_suenos_postal.map').then(m => m.MAP_LOS_SUENOS_POSTAL)
+    loader: () => import('./maps/9_los_suenos_postal.json').then(m => parseMapConfig(m.default, 'los_suenos_postal'))
   },
   {
     id: 'voll_health_house',
@@ -159,7 +160,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 10,
     category: 'base',
     preview_picture: './maps/10_voll_health_house/voll_health_house_preview.webp',
-    loader: () => import('./maps/10_voll_health_house.map').then(m => m.MAP_VOLL_HEALTH_HOUSE)
+    loader: () => import('./maps/10_voll_health_house.json').then(m => parseMapConfig(m.default, 'voll_health_house'))
   },
   {
     id: 'watt_college',
@@ -170,7 +171,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 11,
     category: 'base',
     preview_picture: './maps/11_watt_college/watt_college_previre.webp',
-    loader: () => import('./maps/11_watt_college.map').then(m => m.MAP_WATT_COLLEGE)
+    loader: () => import('./maps/11_watt_college.json').then(m => parseMapConfig(m.default, 'watt_college'))
   },
   {
     id: 'costa_vino',
@@ -181,7 +182,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 12,
     category: 'base',
     preview_picture: './maps/12_costa_vino/costa_vino_preview.webp',
-    loader: () => import('./maps/12_costa_vino.map').then(m => m.MAP_COSTA_VINO)
+    loader: () => import('./maps/12_costa_vino.json').then(m => parseMapConfig(m.default, 'costa_vino'))
   },
   {
     id: 'clemente_hotel',
@@ -192,7 +193,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 13,
     category: 'base',
     preview_picture: './maps/13_clemente_hotel/clemente_hotel_preview.webp',
-    loader: () => import('./maps/13_clemente_hotel.map').then(m => m.MAP_CLEMENTE_HOTEL)
+    loader: () => import('./maps/13_clemente_hotel.json').then(m => parseMapConfig(m.default, 'clemente_hotel'))
   },
   {
     id: 'neon_nightclub',
@@ -203,7 +204,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 14,
     category: 'base',
     preview_picture: './maps/14_neon_nightclub/neon_nightclub_preview.webp',
-    loader: () => import('./maps/14_neon_nightclub.map').then(m => m.MAP_NEON_NIGHTCLUB)
+    loader: () => import('./maps/14_neon_nightclub.json').then(m => parseMapConfig(m.default, 'neon_nightclub'))
   },
   {
     id: 'ceasars_cars_dealership',
@@ -214,7 +215,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 15,
     category: 'base',
     preview_picture:'./maps/15_ceasars_cars_dealership/ceasars_cars_dealership_preview.webp',
-    loader: () => import('./maps/15_ceasars_cars_dealership.map').then(m => m.MAP_CEASARS_CARS_DEALERSHIP)
+    loader: () => import('./maps/15_ceasars_cars_dealership.json').then(m => parseMapConfig(m.default, 'ceasars_cars_dealership'))
   },
   {
     id: 'cherryessa_farm',
@@ -225,7 +226,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 16,
     category: 'base',
     preview_picture: './maps/16_cherryessa_farm/cherryessa_farm_preview.webp',
-    loader: () => import('./maps/16_cherryessa_farm.map').then(m => m.MAP_CHERRYESSA_FARM)
+    loader: () => import('./maps/16_cherryessa_farm.json').then(m => parseMapConfig(m.default, 'cherryessa_farm'))
   },
   {
     id: 'medical_center',
@@ -236,7 +237,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 17,
     category: 'base',
     preview_picture: './maps/17_medical_center/medical_center_preview.webp',
-    loader: () => import('./maps/17_medical_center.map').then(m => m.MAP_MEDICAL_CENTER)
+    loader: () => import('./maps/17_medical_center.json').then(m => parseMapConfig(m.default, 'medical_center'))
   },
   {
     id: 'port',
@@ -247,7 +248,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 18,
     category: 'base',
     preview_picture: './maps/18_port/port_preview.webp',
-    loader: () => import('./maps/18_port.map').then(m => m.MAP_PORT)
+    loader: () => import('./maps/18_port.json').then(m => parseMapConfig(m.default, 'port'))
   },
   // Home Invasion DLC.
   {
@@ -259,7 +260,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 19,
     category: 'dlc-home-invasion',
     preview_picture: './maps/19_greenside_dormitories/greenside_dormitories_preview.webp',
-    loader: () => import('./maps/19_greenside_dormitories.map').then(m => m.MAP_GREENSIDE_DORMITORIES)
+    loader: () => import('./maps/19_greenside_dormitories.json').then(m => parseMapConfig(m.default, 'greenside_dormitories'))
   },
   {
     id: '25_hope_street',
@@ -270,7 +271,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 20,
     category: 'dlc-home-invasion',
     preview_picture: './maps/20_25_hope_street/25_hope_street_preview.webp',
-    loader: () => import('./maps/20_25_hope_street.map').then(m => m.MAP_25_HOPE_STREET)
+    loader: () => import('./maps/20_25_hope_street.json').then(m => parseMapConfig(m.default, '25_hope_street'))
   },
   {
     id: '155_playa_vista_lane',
@@ -281,7 +282,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 21,
     category: 'dlc-home-invasion',
     preview_picture: './maps/21_155_playa_vista_lane/155_playa_vista_lane_preview.webp',
-    loader: () => import('./maps/21_155_playa_vista_lane.map').then(m => m.MAP_155_PLAYA_VISTA_LANE)
+    loader: () => import('./maps/21_155_playa_vista_lane.json').then(m => parseMapConfig(m.default, '155_playa_vista_lane'))
   },
   // Dark Waters DLC.
   {
@@ -293,7 +294,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 22,
     category: 'dlc-dark-waters',
     preview_picture: './maps/22_Seraglio/Seraglio_preview.webp',
-    loader: () => import('./maps/22_seraglio.map').then(m => m.MAP_SERGALIO)
+    loader: () => import('./maps/22_seraglio.json').then(m => parseMapConfig(m.default, 'sergalio'))
   },
   {
     id: 'heavywell_rig',
@@ -304,7 +305,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 23,
     category: 'dlc-dark-waters',
     preview_picture: './maps/23_HeavyWell_Rig/HeavyWell_A-101_Rig_preview.webp',
-    loader: () => import('./maps/23_heavywell_rig.map').then(m => m.MAP_HEAVYWELL_RIG)
+    loader: () => import('./maps/23_heavywell_rig.json').then(m => parseMapConfig(m.default, 'heavywell_rig'))
   },
   {
     id: 'elysian',
@@ -315,7 +316,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 24,
     category: 'dlc-dark-waters',
     preview_picture: './maps/24_elysian/elysian_preview.webp',
-    loader: () => import('./maps/24_elysian.map').then(m => m.MAP_ELYSIAN)
+    loader: () => import('./maps/24_elysian.json').then(m => parseMapConfig(m.default, 'elysian'))
   },
   // Los Suenos Stories.
     {
@@ -327,7 +328,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 25,
     category: 'los-suenos-stories',
     preview_picture: './maps/25_chicos_mexican_resturant/chicos_mexican_resturant_preview.webp',
-    loader: () => import('./maps/25_chicos_mexican_resturant.map').then(m => m.MAP_CHICOS_MEXICAN_RESTURANT)
+    loader: () => import('./maps/25_chicos_mexican_resturant.json').then(m => parseMapConfig(m.default, 'chicos_mexican_resturant'))
   },
   {
     id: 'edgeware_apartments',
@@ -338,7 +339,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 26,
     category: 'los-suenos-stories',
     preview_picture: './maps/26_edgeware_apartments/edgeware_apartments_preview.webp',
-    loader: () => import('./maps/26_edgeware_apartments.map').then(m => m.MAP_EDGEWARE_APARTMENTS)
+    loader: () => import('./maps/26_edgeware_apartments.json').then(m => parseMapConfig(m.default, 'edgeware_apartments'))
   },
   // Boiling Point DLC
   {
@@ -350,7 +351,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 27,
     category: 'boiling-point',
     preview_picture: './maps/27_pier/pier_preview.webp',
-    loader: () => import('./maps/27_pier.map').then(m => m.MAP_PIER)
+    loader: () => import('./maps/27_pier.json').then(m => parseMapConfig(m.default, 'pier'))
   },
   {
     id: 'bank',
@@ -361,7 +362,7 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 28,
     category: 'boiling-point',
     preview_picture: './maps/28_bank/bank_preview.webp',
-    loader: () => import('./maps/28_bank.map').then(m => m.MAP_BANK)
+    loader: () => import('./maps/28_bank.json').then(m => parseMapConfig(m.default, 'bank'))
   },
   {
     id: 'city-hall',
@@ -372,6 +373,40 @@ export const GAME_MAPS_METADATA: GameMapMetadata[] = [
     order: 29,
     category: 'boiling-point',
     preview_picture: './maps/29_city_hall/city_hall_preview.webp',
-    loader: () => import('./maps/29_city_hall.map').then(m => m.MAP_CITY_HALL)
+    loader: () => import('./maps/29_city_hall.json').then(m => parseMapConfig(m.default, 'city-hall'))
+  },
+  // The Fifth Gate DLC.
+  {
+    id: 'last_roadhouse',
+    route: 'overdrive',
+    name: 'Overdrive / The Last Roadhouse',
+    metaDescription: 'Interactive map for Overdrive DLC mission at The Last Roadhouse in Ready or Not: The Fifth Gate. Map coming soon.',
+    description: 'Overdrive is a DLC mission in Ready or Not: The Fifth Gate, set at The Last Roadhouse, a neon-lit diner and biker bar on the edge of town. With Los Sueños in free-fall after the Blackwood Pier riots, the Domestic Guard has been activated while the LSPD continues its duties.',
+    order: 30,
+    category: 'the-fifth-gate',
+    isReady: false,
+    loader: () => import('./maps/30_last_roadhouse.json').then(m => parseMapConfig(m.default, 'last_roadhouse'))
+  },
+  {
+    id: 'red_silk_lantern_court',
+    route: 'no-reservations',
+    name: 'No Reservations / Red Silk Lantern Court',
+    metaDescription: 'Interactive map for No Reservations DLC mission at Red Silk Lantern Court in Ready or Not: The Fifth Gate. Map coming soon.',
+    description: 'No Reservations is a DLC mission in Ready or Not: The Fifth Gate, set at the Red Silk Lantern Court, the first look at Los Sueños\' Chinatown district. With Los Sueños in free-fall after the Blackwood Pier riots, the Domestic Guard has been activated while the LSPD continues its duties.',
+    order: 31,
+    category: 'the-fifth-gate',
+    isReady: false,
+    loader: () => import('./maps/31_red_silk_lantern_court.json').then(m => parseMapConfig(m.default, 'red_silk_lantern_court'))
+  },
+  {
+    id: 'sabotka_fishing',
+    route: 'exodus',
+    name: 'Exodus / Sabotka Fishing Co.',
+    metaDescription: 'Interactive map for Exodus DLC mission at Sabotka Fishing Co. in Ready or Not: The Fifth Gate. Map coming soon.',
+    description: 'Exodus is a DLC mission in Ready or Not: The Fifth Gate, set at Sabotka Fishing Co., a sprawling dockside fishery. With Los Sueños in free-fall after the Blackwood Pier riots, the Domestic Guard has been activated while the LSPD continues its duties.',
+    order: 32,
+    category: 'the-fifth-gate',
+    isReady: false,
+    loader: () => import('./maps/32_sabotka_fishing.json').then(m => parseMapConfig(m.default, 'sabotka_fishing'))
   }
 ];

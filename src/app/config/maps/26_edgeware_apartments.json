@@ -1,0 +1,214 @@
+{
+  "markers": [
+    {
+      "id": "spawn1",
+      "x": 31.76,
+      "y": 92.39,
+      "title": "Main Spawn Point",
+      "description": "Main Spawn Point",
+      "type": "spawn",
+      "layerId": "ground"
+    },
+    {
+      "id": "hard_objective1",
+      "x": 52.39,
+      "y": 48.85,
+      "title": "Find Officer Rodriguez.",
+      "description": "Search for and find the kidnapped Officer Rodriguez",
+      "type": "hard_objective",
+      "layerId": "basement"
+    },
+    {
+      "id": "soft_objective1",
+      "x": 51.51,
+      "y": 49.14,
+      "title": "Report weapon storasge.",
+      "description": "Report weapon storasge.",
+      "type": "soft_objective",
+      "layerId": "first"
+    },
+    {
+      "id": "basement_up1",
+      "x": 38.82,
+      "y": 71.34,
+      "title": "To Ground Floor",
+      "type": "stairs_up",
+      "layerId": "basement",
+      "connections": [
+        "ground_down1"
+      ]
+    },
+    {
+      "id": "basement_up2",
+      "x": 63.53,
+      "y": 71.33,
+      "title": "To Ground Floor",
+      "type": "stairs_up",
+      "layerId": "basement",
+      "connections": [
+        "ground_down2"
+      ]
+    },
+    {
+      "id": "basement_up3",
+      "x": 52.6,
+      "y": 64.3,
+      "title": "To Ground Floor",
+      "type": "stairs_up",
+      "layerId": "basement",
+      "connections": [
+        "ground_down3"
+      ]
+    },
+    {
+      "id": "basement_up4",
+      "x": 51.05,
+      "y": 24.79,
+      "title": "To Ground Floor",
+      "type": "stairs_up",
+      "layerId": "basement",
+      "connections": [
+        "ground_up_down1"
+      ]
+    },
+    {
+      "id": "ground_up_down1",
+      "x": 51.05,
+      "y": 24.79,
+      "title": "To Basement / To First Floor",
+      "type": "stairs_up_down",
+      "layerId": "ground",
+      "connections": [
+        {
+          "targetId": "first_down2",
+          "label": "To First Floor"
+        },
+        {
+          "targetId": "basement_up4",
+          "label": "To Basement"
+        }
+      ]
+    },
+    {
+      "id": "ground_down1",
+      "x": 38.11,
+      "y": 71.34,
+      "title": "To Basement",
+      "type": "stairs_down",
+      "layerId": "ground",
+      "connections": [
+        "basement_up1"
+      ]
+    },
+    {
+      "id": "ground_down2",
+      "x": 64.1,
+      "y": 71.34,
+      "title": "To Basement",
+      "type": "stairs_down",
+      "layerId": "ground",
+      "connections": [
+        "basement_up2"
+      ]
+    },
+    {
+      "id": "ground_down3",
+      "x": 49.12,
+      "y": 58.33,
+      "title": "To Basement",
+      "type": "stairs_down",
+      "layerId": "ground",
+      "connections": [
+        "basement_up3"
+      ]
+    },
+    {
+      "id": "ground_up1",
+      "x": 52.48,
+      "y": 63.41,
+      "title": "To First Floor",
+      "type": "stairs_up",
+      "layerId": "ground",
+      "connections": [
+        "first_down1"
+      ]
+    },
+    {
+      "id": "first_down1",
+      "x": 49.12,
+      "y": 58.33,
+      "title": "To Ground Floor",
+      "type": "stairs_down",
+      "layerId": "first",
+      "connections": [
+        "ground_up1"
+      ]
+    },
+    {
+      "id": "first_down2",
+      "x": 51.05,
+      "y": 24.79,
+      "title": "To Ground Floor",
+      "type": "stairs_down",
+      "layerId": "first",
+      "connections": [
+        "ground_up_down1"
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "first",
+      "name": "First Floor",
+      "imageUrl": "./maps/26_edgeware_apartments/edgeware_apartments_first.webp",
+      "zIndex": 3
+    },
+    {
+      "id": "ground",
+      "name": "Ground Floor",
+      "imageUrl": "./maps/26_edgeware_apartments/edgeware_apartments_ground.webp",
+      "zIndex": 2,
+      "isDefault": true
+    },
+    {
+      "id": "basement",
+      "name": "Basement",
+      "imageUrl": "./maps/26_edgeware_apartments/edgeware_apartments_basement.webp",
+      "zIndex": 1
+    }
+  ],
+  "objectives": [
+    {
+      "id": "obj_order",
+      "title": "Bring order to chaos.",
+      "description": "Arrest or neutralize any contact at the scene",
+      "type": "hard"
+    },
+    {
+      "id": "obj_rescue",
+      "title": "Rescue all civilians.",
+      "description": "Detain any unarmed contacts at the scene",
+      "type": "hard"
+    },
+    {
+      "id": "obj_hard1",
+      "title": "Find Officer Rodriguez.",
+      "description": "Search for and find the kidnapped Officer Rodriguez",
+      "type": "hard",
+      "markerIds": [
+        "hard_objective1"
+      ],
+      "floorName": "Basement"
+    },
+    {
+      "id": "obj_soft1",
+      "title": "Report weapon storasge.",
+      "description": "Report weapon storasge.",
+      "type": "soft",
+      "markerIds": [
+        "soft_objective1"
+      ],
+      "floorName": "First Floor"
+    }
+  ]
+}

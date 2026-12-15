@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { MapStateService } from './map-state.service';
 
 export interface MapInteractionState {
   zoomLevel: number;
@@ -264,3 +266,80 @@ export class MapInteractionService {
     return Math.sqrt(dx * dx + dy * dy);
   }
 }
+
+describe('MapStateService user marker selection', () => {
+  let service: MapStateService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(MapStateService);
+  });
+
+  it('stores the selected type until add-marker mode is turned off', () => {
+    service.setAddMarkerMode(true);
+    service.setSelectedUserMarkerType('user_bomb');
+    expect(service.getUIState().selectedUserMarkerType).toBe('user_bomb');
+
+    service.setAddMarkerMode(false);
+
+    expect(service.getUIState().selectedUserMarkerType).toBeNull();
+  });
+
+  it('stores the visible layer for the snippet modal', () => {
+    service.showMarkerForm(12.34, 56.78, 'floor1');
+
+    expect(service.getUIState()).toEqual(jasmine.objectContaining({
+      showMarkerForm: true,
+      newMarkerX: 12.34,
+      newMarkerY: 56.78,
+      newMarkerLayerId: 'floor1'
+    }));
+  });
+
+  it('shows and hides the snippet form without discarding its coordinates', () => {
+    service.showMarkerForm(4, 7, 'upper');
+    service.hideMarkerForm();
+
+    expect(service.getUIState()).toEqual(jasmine.objectContaining({
+      showMarkerForm: false,
+      newMarkerX: 4,
+      newMarkerY: 7,
+      newMarkerLayerId: 'upper'
+    }));
+  });
+
+  it('closes the form and clears its type when add-marker mode is disabled', () => {
+    service.showMarkerForm(1, 2);
+    service.setSelectedUserMarkerType('user_trap');
+    service.setAddMarkerMode(true);
+    expect(service.getUIState().showMarkerForm).toBeTrue();
+
+    service.setAddMarkerMode(false);
+
+    expect(service.getUIState()).toEqual(jasmine.objectContaining({
+      isAddMarkerMode: false,
+      selectedUserMarkerType: null,
+      showMarkerForm: false
+    }));
+  });
+
+  it('toggles, hides and restores legend visibility', () => {
+    const itemId = service.getUIState().legendItems[0].id;
+    service.toggleLegendItem(itemId);
+    expect(service.getUIState().legendItems.find(item => item.id === itemId)?.visible).toBeFalse();
+    service.toggleLegendItem(itemId);
+    expect(service.getUIState().legendItems.find(item => item.id === itemId)?.visible).toBeTrue();
+
+    service.hideAllLegendItems();
+    expect(service.getUIState().legendItems.every(item => !item.visible)).toBeTrue();
+    service.showAllLegendItems();
+    expect(service.getUIState().legendItems.every(item => item.visible)).toBeTrue();
+  });
+
+  it('updates the selected personal marker type', () => {
+    service.setSelectedUserMarkerType('user_bomb');
+    expect(service.getUIState().selectedUserMarkerType).toBe('user_bomb');
+    service.setSelectedUserMarkerType(null);
+    expect(service.getUIState().selectedUserMarkerType).toBeNull();
+  });
+});

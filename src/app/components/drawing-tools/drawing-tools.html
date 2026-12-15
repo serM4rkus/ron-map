@@ -1,24 +1,74 @@
 <div class="drawing-tools">
   <div class="drawing-header">
     <h4>{{ translate('drawingTools') }}</h4>
-    <button 
-      class="drawing-toggle-btn" 
-      [class.active]="isDrawingMode"
-      (click)="toggleDrawingMode()"
-      title="Toggle Drawing Mode"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
-        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
-        <path d="M2 2l7.586 7.586"></path>
-        <circle cx="11" cy="11" r="2"></circle>
-      </svg>
-    </button>
+    <div class="drawing-header-actions">
+      <button 
+        class="drawing-toggle-btn" 
+        [class.active]="isDrawingMode"
+        (click)="toggleDrawingMode()"
+        [title]="translate('drawing.toggleMode')"
+        [attr.aria-label]="translate('drawing.toggleMode')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+          <path d="M2 2l7.586 7.586"></path>
+          <circle cx="11" cy="11" r="2"></circle>
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="drawing-toggle-btn add-marker-toggle-btn"
+        [class.active]="isAddMarkerMode"
+        (click)="toggleAddMarkerMode()"
+        [title]="translate('addMarker')"
+        [attr.aria-label]="translate('addMarker')"
+      >
+        <span class="material-icons">add_location_alt</span>
+      </button>
+      <button
+        type="button"
+        class="drawing-toggle-btn share-plan-btn"
+        [disabled]="!hasDrawings && !hasPersonalMarkers"
+        [title]="translate('plan.share')"
+        [attr.aria-label]="translate('plan.share')"
+        (click)="sharePlan.emit()"
+      >
+        <span class="material-icons">share</span>
+      </button>
+    </div>
   </div>
+  @if (isAddMarkerMode) {
+  <div class="user-marker-palette">
+    <p class="user-marker-palette-hint">{{ translate('selectIconHint') }}</p>
+    <div class="user-marker-options">
+      @for (markerType of userMarkerTypes; track markerType.type) {
+      <button
+        type="button"
+        class="user-marker-option"
+        [class.selected]="selectedUserMarkerType === markerType.type"
+        [attr.data-marker-type]="markerType.type"
+        [attr.aria-label]="translateMarkerType(markerType.type)"
+        [title]="translateMarkerType(markerType.type)"
+        (click)="selectUserMarkerType(markerType.type)"
+      >
+        <span class="user-marker-icon" [style.background-color]="markerType.color">
+          @if (markerType.svgIconUrl) {
+          <img [src]="markerType.svgIconUrl" [alt]="translateMarkerType(markerType.type)" />
+          } @else {
+          <span class="material-icons" [style.color]="markerType.iconColor">{{ markerType.icon }}</span>
+          }
+        </span>
+        <span class="user-marker-label">{{ translateMarkerType(markerType.type) }}</span>
+      </button>
+      }
+    </div>
+  </div>
+  }
   @if (isDrawingMode) {
   <div class="drawing-content">
     <div class="color-picker">
-      <label>Select Color:</label>
+      <label>{{ translate('drawing.selectColor') }}</label>
       <div class="color-options">
         @for (color of colors; track color) {
         <button 
@@ -36,7 +86,7 @@
         class="tool-btn" 
         [class.active]="!isEraserMode"
         (click)="selectDrawMode()"
-        title="Draw Mode"
+        [title]="translate('drawing.drawMode')"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
@@ -50,7 +100,7 @@
         class="tool-btn eraser-btn" 
         [class.active]="isEraserMode"
         (click)="selectEraserMode()"
-        title="Eraser Mode"
+        [title]="translate('drawing.eraserMode')"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M20 20H7L3 16L12 7L17 12M12 7L15 4L20 9L17 12M12 7L17 12"></path>
@@ -71,5 +121,10 @@
       {{ translate('clearAll') }}
     </button>
   </div>
+  }
+  @if (hasPersonalMarkers) {
+  <button type="button" class="clear-personal-markers-btn" (click)="onClearPersonalMarkers()">
+    {{ translate('clearMyMarkers') }}
+  </button>
   }
 </div>

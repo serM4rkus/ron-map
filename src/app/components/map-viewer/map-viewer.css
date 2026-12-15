@@ -188,6 +188,10 @@
   animation: fadeIn var(--transition-normal);
 }
 
+.loading-overlay[hidden] {
+  display: none;
+}
+
 /* Animation now defined globally in styles.css */
 
 .loading-overlay p {

@@ -1,17 +1,74 @@
+@if (planModal; as modal) {
+<div class="plan-modal-backdrop">
+  <section class="plan-modal" role="dialog" aria-modal="true" [attr.aria-label]="translate(
+    modal.kind === 'share' ? 'plan.shareTitle' : modal.kind === 'import' ? 'plan.importTitle' : 'plan.invalid')">
+    @if (modal.kind === 'share') {
+    <h2>{{ translate('plan.shareTitle') }}</h2>
+    <p>{{ translate('plan.counts', { drawings: modal.drawingCount, markers: modal.markerCount }) }}</p>
+    <input #shareUrl type="text" readonly [value]="modal.url" (focus)="selectShareUrl(shareUrl)" />
+    <p class="plan-warning" role="alert" [hidden]="!shareUrlTooLong">{{ translate('plan.longWarning') }}</p>
+    @if (modal.copied) { <p role="status">{{ translate('plan.copied') }}</p> }
+    @if (modal.copyFallback) { <p role="status">{{ translate('plan.copyFallback') }}</p> }
+    <div class="plan-modal-actions">
+      <button type="button" (click)="copyShareUrl(shareUrl)">{{ translate('plan.copy') }}</button>
+      <button type="button" (click)="closePlanModal()">{{ translate('plan.close') }}</button>
+    </div>
+    } @else if (modal.kind === 'import') {
+    <h2>{{ translate('plan.importTitle') }}</h2>
+    <p>{{ translate('plan.contains', { drawings: modal.drawingCount, markers: modal.markerCount }) }}</p>
+    @if (modal.skipped > 0) {
+    <p class="plan-warning">{{ translate('plan.skipped', { count: modal.skipped }) }}</p>
+    }
+    <div class="plan-modal-actions">
+      <button type="button" (click)="finishPlanImport('merge')">{{ translate('plan.add') }}</button>
+      <button type="button" (click)="finishPlanImport('replace')">{{ translate('plan.replace') }}</button>
+      <button type="button" (click)="closePlanModal()">{{ translate('plan.cancel') }}</button>
+    </div>
+    } @else {
+    <h2>{{ translate('plan.invalid') }}</h2>
+    <button type="button" (click)="closePlanModal()">{{ translate('plan.close') }}</button>
+    }
+  </section>
+</div>
+}
 <div class="game-map-container">
+  @if (isEditMode) {
+  <div class="edit-mode-badge">
+    <span>{{ translate('editMode') }}</span>
+    <button type="button" class="edit-mode-exit-btn" (click)="exitEditMode()"
+      [title]="translate('exitEditMode')" [attr.aria-label]="translate('exitEditMode')">
+      <span class="material-icons">close</span>
+    </button>
+  </div>
+  }
+  @if (showMarkerForm) {
+  <app-marker-form [x]="newMarkerX" [y]="newMarkerY" [layerId]="newMarkerLayerId"
+    [existingIds]="markerIds"
+    (formClosed)="onMarkerFormClosed()"></app-marker-form>
+  }
   <div class="main-content">
-    <app-map-viewer [baseScale]="0.75" [currentMap]="currentMap" [zoomLevel]="zoomLevel" [panOffsetX]="panOffsetX"
+    @if (loadError) {
+    <div class="map-error" role="alert">
+      <span>{{ loadError }}</span>
+      <button type="button" (click)="retryLoad()">{{ translate('ui.retry') }}</button>
+    </div>
+    }
+    <app-map-viewer [baseScale]="baseScale" [currentMap]="currentMap" [mapName]="currentMapMetadata?.name || 'Map'"
+      [rotation]="rotation"
+      [zoomLevel]="zoomLevel" [panOffsetX]="panOffsetX"
       [panOffsetY]="panOffsetY" [markers]="markers" [objectives]="currentMap?.objectives || []"
       [drawnLines]="drawnLines" [isDrawingMode]="isDrawingMode" [isEraserMode]="isEraserMode"
       [selectedMarker]="selectedMarker" [selectedDrawColor]="selectedDrawColor" [legendItems]="legendItems"
-      [isPanning]="isPanning" [isDrawing]="isDrawing" [drawingPath]="drawingPath" [isLoading]="isLoading"
+      [isPanning]="isPanning || isTouching" [isDrawing]="isDrawing" [drawingPath]="drawingPath" [isLoading]="isLoading"
       [isChallengeModalOpen]="isChallengeModalOpen" (mapClick)="onMapClick($event)"
       (markerClick)="onMarkerClick($event)" (mouseWheel)="onMouseWheel($event)" (mouseDown)="onMouseDown($event)"
-      (touchStart)="onTouchStart($event)" (layerSelected)="onLayerSelected($event)"></app-map-viewer>
+      (touchStart)="onTouchStart($event)" (layerSelected)="onLayerSelected($event)"
+      (markerDelete)="onMarkerDelete($event)"></app-map-viewer>
 
     @if (currentMap) {
     <app-zoom-controls [zoomLevel]="zoomLevel" [minZoom]="minZoom" [maxZoom]="maxZoom" (zoomIn)="onZoomIn()"
-      (zoomOut)="onZoomOut()" (resetZoom)="onResetZoom()"></app-zoom-controls>
+      (zoomOut)="onZoomOut()" (resetZoom)="onResetZoom()" (rotateLeft)="onRotateLeft()"
+      (rotateRight)="onRotateRight()"></app-zoom-controls>
 
     <!-- Objectives moved to bottom on mobile -->
     <app-objectives class="objectives-mobile" [objectives]="currentMap.objectives || []"
@@ -23,42 +80,43 @@
 
   <!-- Mobile Sidebar Toggle Button -->
   <button class="sidebar-toggle-btn" [class.collapsed]="isSidebarCollapsed" (click)="toggleSidebar()"
-    aria-label="Toggle Menu">
+    [attr.aria-label]="translate('ui.toggleMenu')">
     <span class="material-icons">{{ isSidebarCollapsed ? 'expand_more' : 'expand_less' }}</span>
   </button>
 
   <div class="sidebar" [class.collapsed]="isSidebarCollapsed">
-    <app-map-selector [maps]="availableMaps" [currentMapId]="currentMap?.id || null" [currentMap]="currentMap"
+    <app-map-selector [maps]="availableMaps" [currentMapId]="currentMapMetadata?.id || null" [currentMap]="currentMap"
       [currentMapMetadata]="currentMapMetadata"
       (mapSelected)="onMapSelected($event)"></app-map-selector>
 
     @if (currentMap) {
-    <app-drawing-tools [isDrawingMode]="isDrawingMode" [selectedColor]="selectedDrawColor"
-      [hasDrawings]="drawnLines.length > 0" [isEraserMode]="isEraserMode"
+    <app-drawing-tools [isDrawingMode]="isDrawingMode" [isAddMarkerMode]="isAddMarkerMode"
+      [selectedUserMarkerType]="selectedUserMarkerType"
+      [hasPersonalMarkers]="hasPersonalMarkers" [selectedColor]="selectedDrawColor"
+      [hasDrawings]="hasMapDrawings" [isEraserMode]="isEraserMode"
       (drawingModeToggled)="onDrawingModeToggled($event)" (colorSelected)="onColorSelected($event)"
-      (clearDrawings)="onClearDrawings()" (eraserModeToggled)="onEraserModeToggled($event)"></app-drawing-tools>
+      (clearDrawings)="onClearDrawings()" (eraserModeToggled)="onEraserModeToggled($event)"
+      (addMarkerModeToggled)="onAddMarkerModeToggled($event)"
+      (userMarkerTypeSelected)="onUserMarkerTypeSelected($event)"
+      (clearPersonalMarkers)="onClearPersonalMarkers()" (sharePlan)="onSharePlan()"></app-drawing-tools>
+    @defer (on idle) {
     <app-random-challenge [maps]="availableMaps"
       (modalStateChanged)="onChallengeModalStateChanged($event)"></app-random-challenge>
+    }
     <app-map-legend [legendItems]="legendItems" (legendItemToggled)="onLegendItemToggled($event)"
       (showAll)="onShowAllLegend()" (hideAll)="onHideAllLegend()"></app-map-legend>
     }
 
-    @if (showMarkerForm) {
-    <app-marker-form [x]="newMarkerX" [y]="newMarkerY" [markerTypes]="['spawn', 'hard_objective', 'soft_objective']"
-      (markerSaved)="onMarkerSaved($event)" (formClosed)="onMarkerFormClosed()"></app-marker-form>
-    }
-
     <div class="copyright">
       <p class="copyright-disclaimer">
-        Ready or Not is a trademark of <a href="https://voidinteractive.net/" target="_blank">VOID Interactive</a>. This
-        is a fan-made project.
+        {{ translate('legal.trademark') }} <a href="https://voidinteractive.net/" target="_blank">VOID Interactive</a>.
+        {{ translate('legal.fanProject') }}
       </p>
       <p class="copyright-developer">
-        Site development and design by <strong>serM4rkus</strong><br>
-        Part of blueprints development and design by <strong>Relict_UA</strong><br>
-        Part of blueprints development and design by <strong>eNex and Daan</strong><br>
-        <a href="http://steamcommunity.com/sharedfiles/filedetails/?id=3137562299" target="_blank">Blueprints Steam
-          Guide</a>
+        {{ translate('legal.siteCredits') }} <strong>serM4rkus</strong><br>
+        {{ translate('legal.blueprintCredits') }} <strong>Relict_UA</strong><br>
+        {{ translate('legal.blueprintCredits') }} <strong>eNex and Daan</strong><br>
+        <a href="http://steamcommunity.com/sharedfiles/filedetails/?id=3137562299" target="_blank">{{ translate('legal.steamGuide') }}</a>
       </p>
       <p class="copyright-text">
         © 2026 Ready or Maps.

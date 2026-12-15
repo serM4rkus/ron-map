@@ -1,45 +1,54 @@
 <div class="markers-container">
-  @for (marker of getVisibleMarkers(); track marker.id) {
-    <div class="marker-wrapper" 
-      [ngClass]="getMarkerClass(marker)" 
-      [ngStyle]="getMarkerStyle(marker)"
-      (click)="onMarkerClick(marker, $event)"
-      (keydown)="($event.key === 'Enter' || $event.key === ' ') && onMarkerClick(marker, $event)"
-      (mouseenter)="onMarkerHover(marker)"
+  @for (view of markerViews; track view.marker.id) {
+    <div class="marker-wrapper marker {{ view.typeClass }}" tabindex="0" role="button"
+      [attr.aria-label]="getMarkerTitle(view.marker)"
+      [class.marker-personal]="view.marker.isPersonal"
+      [class.marker-selected]="selectedMarker?.id === view.marker.id"
+      [class.marker-pulsing]="pulsingMarkerIds.has(view.marker.id)"
+      [style.left.%]="view.marker.x"
+      [style.top.%]="view.marker.y"
+      (click)="onMarkerClick(view, $event)"
+      (keydown)="($event.key === 'Enter' || $event.key === ' ') && onMarkerClick(view, $event)"
+      (mouseenter)="onMarkerHover(view)"
       (mouseleave)="onMarkerHoverLeave()">
-      
-      <div class="marker-icon" 
-        [style.backgroundColor]="getMarkerColor(marker)">
-        @if (getMarkerSvgUrl(marker)) {
-          <img class="marker-svg" [src]="getMarkerSvgUrl(marker)" [alt]="marker.title" draggable="false" />
+      <div class="marker-content" [style.transform]="'rotate(' + -rotation + 'deg)'">
+      <div class="marker-icon" [style.backgroundColor]="view.color">
+        @if (view.svgUrl) {
+          <img class="marker-svg" [src]="view.svgUrl" [alt]="getMarkerTitle(view.marker)" draggable="false" />
         } @else {
           <span class="material-icons" 
-            [style.color]="getMarkerIconColor(marker)">
-            {{ getMarkerIcon(marker) }}
+            [style.color]="view.iconColor">
+            {{ view.icon }}
           </span>
         }
       </div>
       
-      <div class="marker-label">{{ marker.title }}</div>
+      <div class="marker-label">{{ getMarkerTitle(view.marker) }}</div>
 
-      @if (shouldShowTooltip(marker)) {
-        <div class="marker-tooltip" [class.no-description]="!marker.description">
-          <h4>{{ marker.title }}</h4>
-          @if (marker.description) {
-            <p>{{ marker.description }}</p>
+      @if (shouldShowTooltip(view)) {
+        <div class="marker-tooltip" [class.no-description]="!view.marker.description"
+          (click)="$event.stopPropagation()">
+          <h4>{{ getMarkerTitle(view.marker) }}</h4>
+          @if (view.marker.description) {
+            <p>{{ getMarkerDescription(view.marker) }}</p>
+          }
+          @if (view.marker.isPersonal) {
+            <button type="button" class="marker-delete-btn" (click)="deleteMarker(view.marker, $event)">
+              {{ translate('deleteMarker') }}
+            </button>
           }
         </div>
       }
 
-      @if (showingConnectionsForMarkerId === marker.id && marker.connections && marker.connections.length > 1) {
+      @if (showingConnectionsForMarkerId === view.marker.id && view.marker.connections && view.marker.connections.length > 1) {
         <div class="connection-menu" (click)="$event.stopPropagation()">
           <div class="connection-menu-header">
-            <h4>Choose Destination</h4>
-            <button class="connection-close-btn" (click)="closeConnectionMenu()">×</button>
+            <h4>{{ translate('marker.chooseDestination') }}</h4>
+            <button class="connection-close-btn" (click)="closeConnectionMenu()" [attr.aria-label]="translate('ui.close')">×</button>
           </div>
           <div class="connection-options">
-            @for (connection of marker.connections; track connection) {
-              <button class="connection-option" (click)="navigateToMarker(getConnectionTargetId(connection), marker.id)">
+            @for (connection of view.marker.connections; track connection) {
+              <button class="connection-option" (click)="navigateToMarker(getConnectionTargetId(connection), view.marker.id)">
                 <span class="material-icons">arrow_forward</span>
                 {{ getConnectionTitle(connection) }}
               </button>
@@ -47,6 +56,7 @@
           </div>
         </div>
       }
+      </div>
     </div>
   }
 </div>

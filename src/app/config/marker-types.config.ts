@@ -29,6 +29,7 @@ export interface MarkerTypeConfig {
   clickable: boolean;          // Whether clicking opens the detail panel
   showTooltipOnHover: boolean; // Whether hovering shows a tooltip
   navigable: boolean;          // Whether clicking triggers floor navigation (stairs-style)
+  userPlaceable?: boolean;
 }
 
 /**
@@ -49,7 +50,7 @@ export interface MarkerTypeConfig {
  * - apartment, domain, castle (buildings/wonders)
  * - explore, map, navigation (general navigation)
  */
-export const MARKER_TYPE_CONFIGS: MarkerTypeConfig[] = [
+const MARKER_TYPE_DEFINITIONS = [
   // Main markers
   {
     type: 'spawn',
@@ -128,7 +129,7 @@ export const MARKER_TYPE_CONFIGS: MarkerTypeConfig[] = [
     svgIconUrl: './svg/comms.svg',
     color: '#607D8B',
     iconColor: '#ffffff',
-    label: 'Comm',
+    label: 'Comms',
     showInLegend: false,
     clickable: false,
     showTooltipOnHover: true,
@@ -141,7 +142,7 @@ export const MARKER_TYPE_CONFIGS: MarkerTypeConfig[] = [
     svgIconUrl: './svg/explosion.svg',
     color: '#607D8B',
     iconColor: '#ffffff',
-    label: 'Destructable',
+    label: 'Destructible',
     showInLegend: false,
     clickable: true,
     showTooltipOnHover: false,
@@ -154,7 +155,7 @@ export const MARKER_TYPE_CONFIGS: MarkerTypeConfig[] = [
     svgIconUrl: './svg/entrance.svg',
     color: '#607D8B',
     iconColor: '#ffffff',
-    label: 'Entarnce',
+    label: 'Entrance',
     showInLegend: false,
     clickable: true,
     showTooltipOnHover: false,
@@ -250,16 +251,86 @@ export const MARKER_TYPE_CONFIGS: MarkerTypeConfig[] = [
     svgIconUrl: './svg/password.svg',
     color: '#607D8B',
     iconColor: '#ffffff',
-    label: 'Phone',
+    label: 'Password',
     showInLegend: false,
     clickable: true,
     showTooltipOnHover: false,
     navigable: false
+  },
+  {
+    type: 'user_bomb',
+    icon: 'dangerous',
+    svgIconUrl: './svg/user_bomb.svg',
+    color: '#D32F2F',
+    iconColor: '#ffffff',
+    label: 'Bomb',
+    showInLegend: true,
+    clickable: true,
+    showTooltipOnHover: false,
+    navigable: false,
+    userPlaceable: true
+  },
+  {
+    type: 'user_death_threat',
+    icon: 'skull',
+    svgIconUrl: './svg/user_death_threat.svg',
+    color: '#6A1B9A',
+    iconColor: '#ffffff',
+    label: 'Death Threat',
+    showInLegend: true,
+    clickable: true,
+    showTooltipOnHover: false,
+    navigable: false,
+    userPlaceable: true
+  },
+  {
+    type: 'user_trap',
+    icon: 'warning',
+    svgIconUrl: './svg/user_trap.svg',
+    color: '#F9A825',
+    iconColor: '#ffffff',
+    label: 'Trap',
+    showInLegend: true,
+    clickable: true,
+    showTooltipOnHover: false,
+    navigable: false,
+    userPlaceable: true
+  },
+  {
+    type: 'user_suspect',
+    icon: 'person_alert',
+    svgIconUrl: './svg/user_suspect.svg',
+    color: '#E64A19',
+    iconColor: '#ffffff',
+    label: 'Suspect',
+    showInLegend: true,
+    clickable: true,
+    showTooltipOnHover: false,
+    navigable: false,
+    userPlaceable: true
+  },
+  {
+    type: 'user_hostage',
+    icon: 'front_hand',
+    svgIconUrl: './svg/user_hostage.svg',
+    color: '#1976D2',
+    iconColor: '#ffffff',
+    label: 'Hostage',
+    showInLegend: true,
+    clickable: true,
+    showTooltipOnHover: false,
+    navigable: false,
+    userPlaceable: true
   }
-];
+] as const satisfies readonly MarkerTypeConfig[];
 
 /** Derived union type from config — add new types to MARKER_TYPE_CONFIGS only */
-export type MarkerType = typeof MARKER_TYPE_CONFIGS[number]['type'];
+export type MarkerType = (typeof MARKER_TYPE_DEFINITIONS)[number]['type'];
+export const MARKER_TYPE_CONFIGS: readonly MarkerTypeConfig[] = MARKER_TYPE_DEFINITIONS;
+export const USER_MARKER_TYPE_CONFIGS = MARKER_TYPE_CONFIGS.filter(config => config.userPlaceable);
+export const MARKER_CONFIG_BY_TYPE: ReadonlyMap<string, MarkerTypeConfig> = new Map(
+  MARKER_TYPE_CONFIGS.map(config => [config.type, config] as [string, MarkerTypeConfig])
+);
 
 /**
  * Helper function to get marker configuration by type
@@ -267,7 +338,7 @@ export type MarkerType = typeof MARKER_TYPE_CONFIGS[number]['type'];
  * @returns The marker configuration or a default configuration
  */
 export function getMarkerConfig(type: string): MarkerTypeConfig {
-  const config = MARKER_TYPE_CONFIGS.find(c => c.type === type);
+  const config = MARKER_CONFIG_BY_TYPE.get(type);
   if (config) {
     return config;
   }

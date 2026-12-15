@@ -3,10 +3,14 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { Location } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-about-page',
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './about-page.html',
   styleUrl: './about-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -17,10 +21,24 @@ export class AboutPageComponent implements OnInit {
     private readonly location: Location,
     private readonly meta: Meta,
     private readonly titleService: Title,
+    private readonly languageService: LanguageService,
+    private readonly destroyRef: DestroyRef,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
   ngOnInit(): void {
+    this.languageService.currentLanguage$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.titleService.setTitle(this.languageService.translate('about.metaTitle'));
+        const description = this.languageService.translate('about.metaDescription');
+        this.meta.updateTag({ name: 'description', content: description });
+        this.meta.updateTag({ property: 'og:title', content: this.languageService.translate('about.metaTitle') });
+        this.meta.updateTag({ property: 'og:description', content: description });
+        this.meta.updateTag({ name: 'twitter:title', content: this.languageService.translate('about.metaTitle') });
+        this.meta.updateTag({ name: 'twitter:description', content: description });
+      });
+
     const canonicalUrl = 'https://readyormaps.com/about';
     
     // Set page title

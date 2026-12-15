@@ -1,0 +1,316 @@
+{
+  "markers": [
+    {
+      "id": "spawn1",
+      "x": 22.21,
+      "y": 95.45,
+      "title": "Main Street",
+      "description": "Main Street",
+      "type": "spawn",
+      "layerId": "ground"
+    },
+    {
+      "id": "spawn2",
+      "x": 81.26,
+      "y": 30.09,
+      "title": "Parking",
+      "description": "Parking",
+      "type": "spawn",
+      "layerId": "ground"
+    },
+    {
+      "id": "steam_achivement",
+      "x": 48.28,
+      "y": 73.49,
+      "title": "Ringing phone",
+      "description": "Answer on a call to get \"All secrets safe\" achivement. Reqire Valt KeyCard and Valt PIN to opne door.",
+      "type": "phone",
+      "layerId": "vault"
+    },
+    {
+      "id": "entrance",
+      "x": 28.4,
+      "y": 40.4,
+      "title": "Entrance",
+      "description": "Broken window trough which riotes briched to the bank",
+      "type": "entrance",
+      "layerId": "ground"
+    },
+    {
+      "id": "vault_key_card1",
+      "x": 65.67,
+      "y": 35.99,
+      "title": "Possible Vault Key Card",
+      "description": "Possible Vault Key Card location",
+      "type": "key_card",
+      "layerId": "ground"
+    },
+    {
+      "id": "vault_key_card2",
+      "x": 55.78,
+      "y": 36.67,
+      "title": "Possible Vault Key Card",
+      "description": "Possible Vault Key Card location",
+      "type": "key_card",
+      "layerId": "ground"
+    },
+    {
+      "id": "vault_key_card3",
+      "x": 56.72,
+      "y": 28.82,
+      "title": "Possible Vault Key Card",
+      "description": "Possible Vault Key Card location",
+      "type": "key_card",
+      "layerId": "ground"
+    },
+    {
+      "id": "admin_password1",
+      "x": 65.63,
+      "y": 50.78,
+      "title": "Possible admin PC password",
+      "description": "Admin PC password, reqiered to unloc PC to get Vault PIN",
+      "type": "password",
+      "layerId": "ground"
+    },
+    {
+      "id": "admin_password2",
+      "x": 67.81,
+      "y": 38.38,
+      "title": "Possible admin PC password",
+      "description": "Admin PC password, reqiered to unloc PC to get Vault PIN",
+      "type": "password",
+      "layerId": "first"
+    },
+    {
+      "id": "admin_password3",
+      "x": 62.76,
+      "y": 18.39,
+      "title": "Possible admin PC password",
+      "description": "Admin PC password, reqiered to unloc PC to get Vault PIN",
+      "type": "password",
+      "layerId": "first"
+    },
+    {
+      "id": "pc1",
+      "x": 58.91,
+      "y": 21.2,
+      "title": "Possible PC with Vault PIN",
+      "description": "Possible to unlock only if you found admin password",
+      "type": "pc",
+      "layerId": "ground"
+    },
+    {
+      "id": "pc2",
+      "x": 31.68,
+      "y": 64.98,
+      "title": "Possible PC with Vault PIN",
+      "description": "Possible to unlock only if you found admin password",
+      "type": "pc",
+      "layerId": "ground"
+    },
+    {
+      "id": "pc3",
+      "x": 48.78,
+      "y": 79.92,
+      "title": "Possible PC with Vault PIN",
+      "description": "Possible to unlock only if you found admin password",
+      "type": "pc",
+      "layerId": "ground"
+    },
+    {
+      "id": "pc4",
+      "x": 54.41,
+      "y": 79.99,
+      "title": "Possible PC with Vault PIN",
+      "description": "Possible to unlock only if you found admin password",
+      "type": "pc",
+      "layerId": "ground"
+    },
+    {
+      "id": "pc5",
+      "x": 61.97,
+      "y": 14.63,
+      "title": "Possible PC with Vault PIN",
+      "description": "Possible to unlock only if you found admin password",
+      "type": "pc",
+      "layerId": "first"
+    },
+    {
+      "id": "soft_objective1",
+      "x": 32.35,
+      "y": 22.1,
+      "title": "Report suspicious Laptop.",
+      "description": "Report suspicious Laptop.",
+      "type": "soft_objective",
+      "layerId": "first"
+    },
+    {
+      "id": "soft_objective2",
+      "x": 60.81,
+      "y": 25.86,
+      "title": "Possible bomb location.",
+      "description": "Possible part of the bomb location",
+      "type": "soft_objective",
+      "layerId": "first"
+    },
+    {
+      "id": "soft_objective3",
+      "x": 60.81,
+      "y": 36.09,
+      "title": "Possible bomb location.",
+      "description": "Possible part of the bomb location",
+      "type": "soft_objective",
+      "layerId": "first"
+    },
+    {
+      "id": "soft_objective4",
+      "x": 53.33,
+      "y": 21.16,
+      "title": "Possible bomb location.",
+      "description": "Possible part of the bomb location",
+      "type": "soft_objective",
+      "layerId": "ground"
+    },
+    {
+      "id": "soft_objective5",
+      "x": 60.76,
+      "y": 27.5,
+      "title": "Possible bomb location.",
+      "description": "Possible part of the bomb location",
+      "type": "soft_objective",
+      "layerId": "ground"
+    },
+    {
+      "id": "soft_objective6",
+      "x": 60.76,
+      "y": 37.89,
+      "title": "Possible bomb location.",
+      "description": "Possible part of the bomb location",
+      "type": "soft_objective",
+      "layerId": "ground"
+    },
+    {
+      "id": "soft_objective7",
+      "x": 53.37,
+      "y": 22.57,
+      "title": "Possible bomb location.",
+      "description": "Possible part of the bomb location",
+      "type": "soft_objective",
+      "layerId": "vault"
+    },
+    {
+      "id": "soft_objective8",
+      "x": 66.73,
+      "y": 25.56,
+      "title": "Main bomb.",
+      "description": "Main bomb location",
+      "type": "soft_objective",
+      "layerId": "vault"
+    },
+    {
+      "id": "ground_up1",
+      "x": 70.29,
+      "y": 33.38,
+      "title": "To First Floor",
+      "type": "stairs_up",
+      "layerId": "ground",
+      "connections": [
+        "first_down1"
+      ]
+    },
+    {
+      "id": "ground_down1",
+      "x": 56.22,
+      "y": 17.54,
+      "title": "To Vault",
+      "type": "stairs_down",
+      "layerId": "ground",
+      "connections": [
+        "vault_up1"
+      ]
+    },
+    {
+      "id": "first_down1",
+      "x": 70.29,
+      "y": 33.38,
+      "title": "To Ground Floor",
+      "type": "stairs_down",
+      "layerId": "first",
+      "connections": [
+        "ground_up1"
+      ]
+    },
+    {
+      "id": "vault_up1",
+      "x": 56.22,
+      "y": 17.54,
+      "title": "To Ground Floor",
+      "type": "stairs_up",
+      "layerId": "vault",
+      "connections": [
+        "ground_down1"
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "first",
+      "name": "First Floor",
+      "imageUrl": "./maps/28_bank/bank_first.webp",
+      "zIndex": 3
+    },
+    {
+      "id": "ground",
+      "name": "Ground Floor",
+      "imageUrl": "./maps/28_bank/bank_ground.webp",
+      "zIndex": 2,
+      "isDefault": true
+    },
+    {
+      "id": "vault",
+      "name": "Vault",
+      "imageUrl": "./maps/28_bank/bank_vault.webp",
+      "zIndex": 1
+    }
+  ],
+  "objectives": [
+    {
+      "id": "obj_order",
+      "title": "Bring order to chaos.",
+      "description": "Arrest or neutralize any contact at the scene",
+      "type": "hard"
+    },
+    {
+      "id": "obj_rescue",
+      "title": "Rescue all civilians.",
+      "description": "Detain any unarmed contacts at the scene",
+      "type": "hard"
+    },
+    {
+      "id": "obj1",
+      "title": "Report suspicious Laptop.",
+      "description": "Report suspicious Laptop.",
+      "markerIds": [
+        "soft_objective1"
+      ],
+      "floorName": "First Floor",
+      "type": "soft"
+    },
+    {
+      "id": "obj2",
+      "title": "Report Bombs",
+      "description": "Report all bombs",
+      "markerIds": [
+        "soft_objective2",
+        "soft_objective3",
+        "soft_objective4",
+        "soft_objective5",
+        "soft_objective6",
+        "soft_objective7",
+        "soft_objective8"
+      ],
+      "floorName": "All Floors",
+      "type": "soft"
+    }
+  ]
+}

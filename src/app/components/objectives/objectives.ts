@@ -48,6 +48,10 @@ export class ObjectivesComponent {
     return this.languageService.translate(key);
   }
 
+  translateContent(text: string | null | undefined): string {
+    return this.languageService.translateContent(text);
+  }
+
   toggleExpanded(): void {
     this.isExpanded = !this.isExpanded;
   }
@@ -101,13 +105,18 @@ export class ObjectivesComponent {
   }
 
   getMarkerTitle(markerId: string): string {
-    return this.markers.find(m => m.id === markerId)?.title || markerId;
+    const marker = this.markers.find(m => m.id === markerId);
+    if (!marker) return markerId;
+    return marker.isPersonal && marker.type.startsWith('user_')
+      ? this.languageService.translateMarkerType(marker.type)
+      : this.translateContent(marker.title);
   }
 
   getMarkerFloor(markerId: string): string {
     const layerId = this.markers.find(m => m.id === markerId)?.layerId;
     if (!layerId) return '';
-    return this.layers.find(l => l.id === layerId)?.name || layerId;
+    const layer = this.layers.find(l => l.id === layerId);
+    return layer ? this.translateContent(layer.name) : layerId;
   }
 
   get hardObjectives(): ObjectiveItem[] {

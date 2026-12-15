@@ -2,7 +2,7 @@
   <button
     class="challenge-button"
     (click)="openChallenge()"
-    title="Random Challenge"
+    [title]="translate('randomChallenge')"
   >
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <rect x="3" y="3" width="7" height="7"></rect>
@@ -27,13 +27,13 @@
             class="config-btn"
             [class.active]="showCategoryConfig"
             (click)="showCategoryConfig = !showCategoryConfig"
-            title="Configure map pool"
+            [title]="translate('random.configureMapPool')"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="3"></circle>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
-            <span class="config-btn-label">Configure Roll</span>
+            <span class="config-btn-label">{{ translate('random.configureRoll') }}</span>
           </button>
           <button class="close-btn" (click)="closeChallenge()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -50,13 +50,13 @@
         <div class="config-tabs">
           <button class="config-tab" [class.active]="activeConfigTab === 'maps'" (click)="setConfigTab('maps')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-            Maps
+            {{ translate('random.mapsTab') }}
             @if (pinnedMap) { <span class="tab-pin-badge">📍</span> }
             @else { <span class="tab-count">{{ enabledMapCount }}</span> }
           </button>
           <button class="config-tab" [class.active]="activeConfigTab === 'difficulty'" (click)="setConfigTab('difficulty')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 12 8 20 14"></polyline></svg>
-            Difficulty
+            {{ translate('random.difficultyTab') }}
             <span class="tab-diff-dots">
               @for (diff of allDifficulties; track diff.id) {
                 <span
@@ -69,14 +69,14 @@
           </button>
           <button class="config-tab" [class.active]="activeConfigTab === 'weapons'" (click)="setConfigTab('weapons')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
-            Weapons
+            {{ translate('random.weaponsTab') }}
             @if (pinnedWeapon) { <span class="tab-pin-badge">📍</span> }
             @else { <span class="tab-count">{{ enabledWeaponCount }}</span> }
           </button>
           <button class="config-tab" [class.active]="activeConfigTab === 'armor'" (click)="setConfigTab('armor')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l-8 4v6c0 5.5 3.5 9.5 8 11 4.5-1.5 8-5.5 8-11V6l-8-4z"></path></svg>
-            Armor
-            @if (!armorEnabled) { <span class="tab-off-badge">OFF</span> }
+            {{ translate('random.armorTab') }}
+            @if (!armorEnabled) { <span class="tab-off-badge">{{ translate('random.off') }}</span> }
             @else if (isLocked('armor')) {
               <span class="tab-pin-bage tab-lock-bage">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
@@ -90,13 +90,13 @@
           @if (activeConfigTab === 'maps') {
           <div class="tab-section-header">
             <div>
-              <span class="tab-section-title">Map Pool</span>
-              <span class="tab-section-subtitle">Select categories to include in random draws</span>
+              <span class="tab-section-title">{{ translate('random.mapPool') }}</span>
+              <span class="tab-section-subtitle">{{ translate('random.categoriesForDraws') }}</span>
             </div>
             <div class="tab-section-actions">
-              <span class="category-config-count">{{ enabledMapCount }} maps</span>
+              <span class="category-config-count">{{ translate('random.mapCount', { count: enabledMapCount }) }}</span>
               <button class="toggle-all-btn" (click)="toggleAllCategories()">
-                {{ allCategoriesEnabled ? 'Deselect All' : 'Select All' }}
+                {{ translate(allCategoriesEnabled ? 'random.deselectAll' : 'random.selectAll') }}
               </button>
             </div>
           </div>
@@ -109,10 +109,10 @@
               [class.enabled]="enabled"
               [class.disabled-category]="!enabled"
               (click)="toggleCategory(catId)"
-              [title]="cat.description"
+              [title]="categoryInfo(cat.id).description"
             >
               <span class="category-dot" [style.background-color]="cat.badgeColor"></span>
-              <span class="category-name">{{ cat.displayName }}</span>
+              <span class="category-name">{{ categoryInfo(cat.id).displayName }}</span>
               <span class="category-map-count">{{ getMapsCountForCategory(catId) }}</span>
               @if (enabled) {
               <svg class="category-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -125,7 +125,7 @@
           @if (pinnedMap) {
           <div class="pin-strip">
             <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-            <span>Pinned: <strong>{{ pinnedMap.name }}</strong></span>
+            <span>{{ translate('random.pinned') }} <strong>{{ pinnedMap.name }}</strong></span>
             <button class="pin-clear-btn" (click)="pinMap(pinnedMap!)">✕</button>
           </div>
           }
@@ -135,7 +135,7 @@
               style="transition: transform 0.2s ease">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
-            {{ mapListExpanded ? 'Hide' : 'Pin a specific map' }}
+            {{ translate(mapListExpanded ? 'random.hide' : 'random.pinSpecificMap') }}
             @if (!mapListExpanded && pinnedMap) { <span class="collapse-pin-hint">· {{ pinnedMap.name }}</span> }
           </button>
           @if (mapListExpanded) {
@@ -145,7 +145,7 @@
               class="pin-item-btn square"
               [class.pinned]="pinnedMap?.id === map.id"
               (click)="pinMap(map)"
-              [title]="'Pin ' + map.name"
+              [title]="translate('random.pinMap', { name: map.name })"
             >
               @if (pinnedMap?.id === map.id) {
               <svg viewBox="0 0 24 24" fill="currentColor" width="11" height="11"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
@@ -160,11 +160,11 @@
           @if (activeConfigTab === 'difficulty') {
           <div class="tab-section-header">
             <div>
-              <span class="tab-section-title">Difficulty</span>
-              <span class="tab-section-subtitle">Only selected difficulties will be rolled</span>
+              <span class="tab-section-title">{{ translate('random.difficultyTab') }}</span>
+              <span class="tab-section-subtitle">{{ translate('random.onlySelectedDifficulties') }}</span>
             </div>
             <button class="toggle-all-btn" (click)="toggleAllDifficulties()">
-              {{ allDifficultiesEnabled ? 'Deselect All' : 'Select All' }}
+              {{ translate(allDifficultiesEnabled ? 'random.deselectAll' : 'random.selectAll') }}
             </button>
           </div>
           <div class="difficulty-list">
@@ -177,7 +177,7 @@
               (click)="toggleDifficulty(diff.id)"
             >
               <span class="category-dot" [style.background-color]="diff.color"></span>
-              <span class="category-name">{{ diff.name }}</span>
+              <span class="category-name">{{ getDifficultyName(diff.id) }}</span>
               @if (diffEnabled) {
               <svg class="category-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <polyline points="20 6 9 17 4 12"></polyline>
@@ -191,25 +191,25 @@
           @if (activeConfigTab === 'weapons') {
           <div class="tab-section-header">
             <div>
-              <span class="tab-section-title">Weapons</span>
-              <span class="tab-section-subtitle">Filter by type and lethality</span>
+              <span class="tab-section-title">{{ translate('random.weaponsTab') }}</span>
+              <span class="tab-section-subtitle">{{ translate('random.filterWeapons') }}</span>
             </div>
             <div class="tab-section-actions">
-              <span class="category-config-count">{{ enabledWeaponCount }} weapons</span>
+              <span class="category-config-count">{{ translate('random.weaponCount', { count: enabledWeaponCount }) }}</span>
               <button class="toggle-all-btn" (click)="toggleAllWeaponTypes()">
-                {{ allWeaponTypesEnabled ? 'Deselect All' : 'Select All' }}
+                {{ translate(allWeaponTypesEnabled ? 'random.deselectAll' : 'random.selectAll') }}
               </button>
             </div>
           </div>
           <div class="lethal-toggles">
             <button class="lethal-btn" [class.enabled]="allowLethal" (click)="toggleLethal('lethal')">
               <span class="lethal-dot lethal"></span>
-              Lethal
+              {{ translate('random.lethal') }}
               @if (allowLethal) {<svg class="category-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>}
             </button>
             <button class="lethal-btn" [class.enabled]="allowNonLethal" (click)="toggleLethal('nonLethal')">
               <span class="lethal-dot non-lethal"></span>
-              Less Lethal
+              {{ translate('random.lessLethal') }}
               @if (allowNonLethal) {<svg class="category-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>}
             </button>
           </div>
@@ -235,7 +235,7 @@
           @if (pinnedWeapon) {
           <div class="pin-strip">
             <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-            <span>Pinned: <strong>{{ pinnedWeapon.name }}</strong></span>
+            <span>{{ translate('random.pinned') }} <strong>{{ pinnedWeapon.name }}</strong></span>
             <button class="pin-clear-btn" (click)="pinWeapon(pinnedWeapon!)">✕</button>
           </div>
           }
@@ -245,7 +245,7 @@
               style="transition: transform 0.2s ease">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
-            {{ weaponListExpanded ? 'Hide' : 'Pin a specific weapon' }}
+            {{ translate(weaponListExpanded ? 'random.hide' : 'random.pinSpecificWeapon') }}
             @if (!weaponListExpanded && pinnedWeapon) { <span class="collapse-pin-hint">· {{ pinnedWeapon.name }}</span> }
           </button>
           @if (weaponListExpanded) {
@@ -255,7 +255,7 @@
               class="pin-item-btn square"
               [class.pinned]="pinnedWeapon?.id === w.id"
               (click)="pinWeapon(w)"
-              [title]="'Pin ' + w.name"
+              [title]="translate('random.pinWeapon', { name: w.name })"
             >
               @if (pinnedWeapon?.id === w.id) {
               <svg viewBox="0 0 24 24" fill="currentColor" width="11" height="11"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
@@ -270,17 +270,17 @@
           @if (activeConfigTab === 'armor') {
           <div class="tab-section-header">
             <div>
-              <span class="tab-section-title">Armor</span>
-              <span class="tab-section-subtitle">Toggle armor on/off or restrict to specific types</span>
+              <span class="tab-section-title">{{ translate('random.armorTab') }}</span>
+              <span class="tab-section-subtitle">{{ translate('random.armorOptions') }}</span>
             </div>
             <button class="done-btn" [class.off]="!armorEnabled" (click)="toggleArmorEnabled()">
-              {{ armorEnabled ? 'Armor ON' : 'Armor OFF' }}
+              {{ translate(armorEnabled ? 'random.armorOn' : 'random.armorOff') }}
             </button>
           </div>
           @if (isLocked('armor') && pinnedArmor) {
             <div class="pin-strip">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-              <span>Locked from result: <strong>{{ getArmorTypeName(pinnedArmor.type) }}</strong></span>
+              <span>{{ translate('random.lockedFromResult') }} <strong>{{ getArmorTypeName(pinnedArmor.type) }}</strong></span>
             </div>
           }
           <div class="category-list">
@@ -297,7 +297,7 @@
               [class.armor-locked]="(!armorEnabled && !isNoArmor) || (isResultLocked && !isPinnedType)"
               (click)="isClickable ? (armorEnabled ? toggleArmorType(atype.id) : toggleArmorEnabled()) : null"
             >
-              <span class="category-name">{{ atype.name }}</span>
+              <span class="category-name">{{ getArmorTypeName(atype.id) }}</span>
               @if (isPinnedType) {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
               } @else if (atEnabled) {
@@ -313,7 +313,7 @@
         </div>
 
         <div class="config-panel-footer">
-          <button class="done-btn" (click)="showCategoryConfig = false">Done</button>
+          <button class="done-btn" (click)="showCategoryConfig = false">{{ translate('random.done') }}</button>
         </div>
 
       </div>
@@ -321,10 +321,7 @@
 
       @if (!result && !isRolling) {
       <div class="challenge-promo-section">
-        <p class="challenge-promo-text">
-          You already know all maps better that anyone and do not know what to do in game?
-          <br>Use this button to roll challenge for you and your team!
-        </p>
+        <p class="challenge-promo-text">{{ translate('random.promo') }}</p>
       </div>
       }
 
@@ -336,7 +333,7 @@
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
-          No weapons available. Adjust weapon filters to roll.
+          {{ translate('random.noWeapons') }}
         </div>
         }
         @if (!result && !isRolling && allLocked) {
@@ -345,7 +342,7 @@
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
-          All fields are locked — unlock at least one to re-roll.
+          {{ translate('random.allFieldsLocked') }}
         </div>
         }
         @if (!result && !isRolling) {
@@ -368,7 +365,7 @@
         <div class="challenge-result">
           <div class="unified-card">
             <div class="unified-card-section armor-section">
-              <button class="lock-btn" [class.locked]="isLocked('armor')" (click)="toggleLock('armor')" title="Lock armor">
+              <button class="lock-btn" [class.locked]="isLocked('armor')" (click)="toggleLock('armor')" [title]="translate('random.lockArmor')">
                 @if (isLocked('armor')) {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 } @else {
@@ -382,18 +379,18 @@
               </div>
               <div class="armor-details">
                 <div class="armor-row">
-                  <span class="armor-label">Type:</span>
+                  <span class="armor-label">{{ translate('random.type') }}</span>
                   <span class="armor-value">{{ getArmorTypeName(result.armor.type) }}</span>
                 </div>
                 @if (result.armor.coverage) {
                 <div class="armor-row">
-                  <span class="armor-label">Coverage:</span>
+                  <span class="armor-label">{{ translate('random.coverage') }}</span>
                   <span class="armor-value">{{ getArmorCoverageName(result.armor.coverage) }}</span>
                 </div>
                 }
                 @if (result.armor.material) {
                 <div class="armor-row">
-                  <span class="armor-label">Material:</span>
+                  <span class="armor-label">{{ translate('random.material') }}</span>
                   <span class="armor-value">{{ getArmorMaterialName(result.armor.material) }}</span>
                 </div>
                 }
@@ -401,7 +398,7 @@
             </div>
 
             <div class="unified-card-section map-section" (click)="navigateToMap(result.map)">
-              <button class="lock-btn map-lock-btn" [class.locked]="isLocked('map')" (click)="$event.stopPropagation(); toggleLock('map')" title="Lock map">
+              <button class="lock-btn map-lock-btn" [class.locked]="isLocked('map')" (click)="$event.stopPropagation(); toggleLock('map')" [title]="translate('random.lockMap')">
                 @if (isLocked('map')) {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 } @else {
@@ -429,12 +426,12 @@
                       <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
                       <line x1="4" y1="22" x2="4" y2="15"></line>
                     </svg>
-                    <span>{{ result.spawnPoint.title }}</span>
+                    <span>{{ translateContent(result.spawnPoint.title) }}</span>
                   </div>
                   }
                 </div>
                 <div class="difficulty-group">
-                  <button class="lock-btn difficulty-lock-btn" [class.locked]="isLocked('difficulty')" (click)="$event.stopPropagation(); toggleLock('difficulty')" title="Lock difficulty">
+                  <button class="lock-btn difficulty-lock-btn" [class.locked]="isLocked('difficulty')" (click)="$event.stopPropagation(); toggleLock('difficulty')" [title]="translate('random.lockDifficulty')">
                     @if (isLocked('difficulty')) {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                     } @else {
@@ -460,14 +457,14 @@
                     </g>
                     }
                   </svg>
-                  <span>{{ result.difficulty.name }}</span>
+                  <span>{{ getDifficultyName(result.difficulty.id) }}</span>
                 </div>
                 </div>
               </div>
             </div>
 
             <div class="unified-card-section weapon-section">
-              <button class="lock-btn" [class.locked]="isLocked('weapon')" (click)="toggleLock('weapon')" title="Lock weapon">
+              <button class="lock-btn" [class.locked]="isLocked('weapon')" (click)="toggleLock('weapon')" [title]="translate('random.lockWeapon')">
                 @if (isLocked('weapon')) {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 } @else {
@@ -496,7 +493,7 @@
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
-          All fields are locked — unlock at least one to re-roll.
+          {{ translate('random.allFieldsLocked') }}
         </div>
         }
         <button class="roll-again-button" (click)="rollChallenge()" [disabled]="allLocked">

@@ -3,7 +3,7 @@
     class="zoom-btn" 
     (click)="onZoomOut()" 
     [disabled]="zoomLevel <= minZoom" 
-    title="Zoom Out"
+    [title]="'zoom.zoomOut' | translate"
   >
     -
   </button>
@@ -12,15 +12,23 @@
     class="zoom-btn" 
     (click)="onZoomIn()" 
     [disabled]="zoomLevel >= maxZoom" 
-    title="Zoom In"
+    [title]="'zoom.zoomIn' | translate"
   >
     +
   </button>
+  <div class="rotation-buttons">
+    <button type="button" class="zoom-btn" (click)="onRotateLeft()" [title]="'zoom.rotateLeft' | translate" [attr.aria-label]="'zoom.rotateLeft' | translate">
+      <span class="material-icons">rotate_left</span>
+    </button>
+    <button type="button" class="zoom-btn" (click)="onRotateRight()" [title]="'zoom.rotateRight' | translate" [attr.aria-label]="'zoom.rotateRight' | translate">
+      <span class="material-icons">rotate_right</span>
+    </button>
+  </div>
   <button 
     class="zoom-reset-btn" 
     (click)="onResetZoom()" 
-    title="Reset Zoom"
+    [title]="'zoom.reset' | translate"
   >
-    Reset
+    {{ 'ui.reset' | translate }}
   </button>
 </div>

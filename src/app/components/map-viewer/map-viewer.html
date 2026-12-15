@@ -3,24 +3,22 @@
   <div class="map-canvas" #mapContainer (wheel)="onMouseWheel($event)">
 
     <!-- Loading Spinner -->
-    @if (isLoading) {
-    <div class="loading-overlay">
+    <div class="loading-overlay" [hidden]="!(isLoading || imageLoading)">
       <div class="spinner"></div>
-      <p>Loading...</p>
+      <p>{{ translate('ui.loading') }}</p>
     </div>
-    }
 
     <!-- Floating Layer Selector -->
     @if (currentMap.layers && currentMap.layers.length > 1) {
     <div class="floating-layer-selector">
       <div class="layer-selector-compact">
-        <h4>Floors</h4>
+        <h4>{{ translate('ui.floors') }}</h4>
         <div class="layer-list-compact">
           @for (layer of currentMap.layers; track layer.id) {
           <button class="layer-button" [class.active]="layer.visible" (click)="selectLayer(layer.id)">
-            <span class="layer-name">{{ layer.name }}</span>
-            @if (hasSpawnMarkers(layer.id)) {
-            <span class="material-icons spawn-indicator" title="Spawn point available">flag</span>
+            <span class="layer-name">{{ translateContent(layer.name) }}</span>
+            @if (layersWithSpawn.has(layer.id)) {
+            <span class="material-icons spawn-indicator" [title]="translate('mapViewer.spawnAvailable')">flag</span>
             }
           </button>
           }
@@ -31,9 +29,9 @@
 
     <!-- Coordinate Display removed from map-canvas; moved to fixed container below -->
 
-    <div class="map-zoom-container" [ngStyle]="getMapStyle()" (mousedown)="onMouseDown($event)"
-      (mousemove)="onMapMouseMove($event)" (mouseleave)="onMapMouseLeave()" (touchstart)="onTouchStart($event)"
-      [style.cursor]="getCursor()">
+    <div class="map-zoom-container" #zoomContainer [style.transform]="mapTransform"
+      [style.transition]="mapTransition" [style.will-change]="mapWillChange" (mousedown)="onMouseDown($event)"
+      (touchstart)="onTouchStart($event)" [style.cursor]="getCursor()">
 
       <!-- Drawing Layer SVG moved here so it covers the whole map-canvas -->
       <app-drawing-layer [drawnLines]="drawnLines" [isDrawing]="isDrawing" [isDrawingMode]="isDrawingMode"
@@ -46,14 +44,14 @@
           <!-- Placeholder Image for Under Construction Maps -->
           @if (currentMap.placeholderImage) {
           <div class="under-construction-container">
-            <img [src]="currentMap.placeholderImage" [alt]="currentMap.name + ' - Under Construction'" class="placeholder-image"
+            <img [src]="currentMap.placeholderImage" [alt]="mapName + ' - ' + translate('ui.underConstruction')" class="placeholder-image"
               draggable="false" />
             <div class="map-under-construction-badge">
               <svg class="tools-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
               </svg>
               <div class="badge-text">
-                <span class="badge-title">Under Construction</span>
+                <span class="badge-title">{{ translate('ui.underConstruction') }}</span>
               </div>
             </div>
           </div>
@@ -62,7 +60,8 @@
           @for (layer of currentMap.layers; track layer.id) {
           @if (layer.visible) {
           <img [src]="layer.imageUrl" [alt]="layer.name" class="layer-image" [style.z-index]="layer.zIndex"
-            (click)="onMapClick($event)" draggable="false" />
+            decoding="async" fetchpriority="high" (click)="onMapClick($event)" (load)="onLayerImageLoaded(layer.imageUrl)"
+            (error)="onLayerImageLoaded(layer.imageUrl)" draggable="false" />
           }
           }
 
@@ -70,8 +69,10 @@
 
           <!-- Markers Container -->
           <app-marker-renderer [markers]="visibleMarkers" [currentMapLayers]="currentMap.layers || []"
+            [rotation]="rotation"
             [legendItems]="legendItems" [selectedMarker]="selectedMarker"
-            (markerClick)="onMarkerClickFromRenderer($event)">
+            (markerClick)="onMarkerClickFromRenderer($event)"
+            (markerDelete)="onMarkerDeleteFromRenderer($event)">
           </app-marker-renderer>
           }
         </div>
@@ -81,13 +82,13 @@
   } @else {
   <div class="no-map-selected">
     <div class="no-map-content">
-      <h3>No Map Selected</h3>
-      <p>Select a map from the panel on the right to start exploring.</p>
+      <h3>{{ translate('mapViewer.noMapSelected') }}</h3>
+      <p>{{ translate('mapViewer.selectMapPrompt') }}</p>
     </div>
   </div>
   }
 
   <!-- Coordinate Display (fixed to viewport) -->
-  <app-coordinate-tracker [currentCoords]="currentCoords" [showCoords]="showCoords">
+  <app-coordinate-tracker [currentCoords]="coords()" [showCoords]="coords() !== null">
   </app-coordinate-tracker>
 </div>

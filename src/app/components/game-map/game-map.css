@@ -12,6 +12,103 @@
   /* ensure a clean backdrop */
 }
 
+.plan-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.plan-modal {
+  width: min(520px, 100%);
+  padding: 24px;
+  border: 1px solid var(--border-color-primary-strong);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-dark-secondary);
+  color: var(--color-text-primary);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+}
+
+.plan-modal h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.plan-modal input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid var(--border-color-primary);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-dark-primary);
+  color: var(--color-text-primary);
+}
+
+.plan-warning {
+  color: #ffd166;
+}
+
+.plan-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.plan-modal-actions button,
+.plan-modal > button {
+  padding: 8px 12px;
+  border: 1px solid var(--border-color-primary);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-dark-tertiary);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.edit-mode-badge {
+  position: fixed;
+  z-index: 2000;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--border-radius-md);
+  color: var(--color-text-primary);
+  background: var(--bg-dark-secondary);
+  border: var(--border-width-regular) solid var(--border-color-primary-strong);
+}
+
+.edit-mode-badge {
+  top: var(--spacing-md);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-right: var(--spacing-sm);
+}
+
+.edit-mode-exit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.edit-mode-exit-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.edit-mode-exit-btn .material-icons {
+  font-size: 18px;
+}
+
 /* Main Content Area */
 .main-content {
   background: var(--gradient-dark-bg);
@@ -26,6 +123,32 @@
   min-width: 0;
   align-items: center;
   justify-content: center;
+}
+
+.map-error {
+  position: absolute;
+  top: var(--spacing-md);
+  left: 50%;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  max-width: calc(100% - 2 * var(--spacing-md));
+  padding: var(--spacing-sm) var(--spacing-md);
+  transform: translateX(-50%);
+  border-radius: var(--border-radius-md);
+  background: var(--color-danger);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.map-error button {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 0;
+  border-radius: var(--border-radius-sm);
+  background: var(--color-text-primary);
+  color: var(--color-danger);
+  cursor: pointer;
 }
 
 /* Sidebar */

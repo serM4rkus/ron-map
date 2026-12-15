@@ -6,7 +6,7 @@ import { GameMapMetadata } from '../../config/game-maps-metadata.config';
 import { getAllCategories, MapCategoryInfo, MapCategoryId } from '../../config/map-categories.config';
 import { WEAPONS, Weapon } from '../../config/weapons.config';
 import { DIFFICULTIES, Difficulty } from '../../config/difficulties.config';
-import { ARMOR_TYPES, ArmorConfig, generateRandomArmor, getArmorTypeName, getArmorCoverageName, getArmorMaterialName } from '../../config/armor.config';
+import { ARMOR_TYPES, ArmorConfig, generateRandomArmor } from '../../config/armor.config';
 import { GameMarker } from '../../services/game-map.service';
 import { Logger } from '../../utils/logger.util';
 
@@ -68,7 +68,7 @@ export class RandomChallengeComponent implements OnDestroy {
 
   // --- Computed ---
   get filteredMaps(): GameMapMetadata[] {
-    return this.maps.filter(m => this.enabledCategories.has(m.category));
+    return this.maps.filter(m => m.isReady !== false && this.enabledCategories.has(m.category));
   }
 
   get filteredWeapons(): Weapon[] {
@@ -115,8 +115,32 @@ export class RandomChallengeComponent implements OnDestroy {
     private readonly router: Router
   ) {}
 
-  translate(key: string): string {
-    return this.languageService.translate(key);
+  translate(key: string, params?: Record<string, string | number>): string {
+    return this.languageService.translate(key, params);
+  }
+
+  translateContent(text: string | null | undefined): string {
+    return this.languageService.translateContent(text);
+  }
+
+  categoryInfo(category: string): MapCategoryInfo {
+    return this.languageService.categoryInfo(category);
+  }
+
+  getDifficultyName(id: string): string {
+    return this.translate(`difficulty.${id}`);
+  }
+
+  getArmorTypeName(typeId: string): string {
+    return this.translate(`equipment.${typeId}`);
+  }
+
+  getArmorCoverageName(coverageId: string): string {
+    return this.translate(`equipment.${coverageId}`);
+  }
+
+  getArmorMaterialName(materialId: string): string {
+    return this.translate(`equipment.${materialId}`);
   }
 
   openChallenge(): void {
@@ -173,7 +197,7 @@ export class RandomChallengeComponent implements OnDestroy {
   }
 
   getMapsCountForCategory(categoryId: MapCategoryId): number {
-    return this.maps.filter(m => m.category === categoryId).length;
+    return this.maps.filter(m => m.isReady !== false && m.category === categoryId).length;
   }
 
   pinMap(map: GameMapMetadata): void {
@@ -377,18 +401,6 @@ export class RandomChallengeComponent implements OnDestroy {
         this.cdr.markForCheck();
       }
     }, this.REROLL_DELAY);
-  }
-
-  getArmorTypeName(typeId: string): string {
-    return getArmorTypeName(typeId);
-  }
-
-  getArmorCoverageName(coverageId: string): string {
-    return getArmorCoverageName(coverageId);
-  }
-
-  getArmorMaterialName(materialId: string): string {
-    return getArmorMaterialName(materialId);
   }
 
   navigateToMap(map: GameMapMetadata): void {

@@ -3,7 +3,7 @@
     <button 
       class="legend-control-btn legend-collapse-btn" 
       (click)="toggleExpanded()" 
-      [title]="isExpanded ? 'Collapse' : 'Expand'"
+      [title]="translate(isExpanded ? 'ui.collapse' : 'ui.expand')"
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [class.rotated]="!isExpanded">
         <polyline points="6 9 12 15 18 9"></polyline>
@@ -41,14 +41,18 @@
       class="legend-item" 
       [class.disabled]="!item.visible"
       (click)="toggleLegendItem(item.id)"
-      [title]="'Click to ' + (item.visible ? 'hide' : 'show')"
+      [title]="translateVisibility(item.visible)"
     >
       <span class="legend-icon" [style.background-color]="item.color">
+        @if (getMarkerSvgIcon(item.id); as svgIcon) {
+        <img class="legend-svg-icon" [src]="svgIcon" [alt]="getLegendLabel(item.id)" />
+        } @else {
         <span class="material-icons" [style.color]="getMarkerIconColor(item.id)">
           {{ getMarkerIcon(item.id) }}
         </span>
+        }
       </span>
-      <span class="legend-label">{{ translate(item.id) }}</span>
+      <span class="legend-label">{{ getLegendLabel(item.id) }}</span>
       <svg class="legend-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         @if (item.visible) {
         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>

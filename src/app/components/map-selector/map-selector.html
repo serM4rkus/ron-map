@@ -11,14 +11,14 @@
         </svg>
       </button>
       <button class="about-btn" (click)="openAboutPage()">
-        <span class="material-symbols-outlined">info_i</span>
+        <span class="material-icons">info</span>
         <span class="text">{{ 'about' | translate }}</span>
       </button>
       <a href="https://store.steampowered.com/app/1144200/Ready_or_Not/" target="_blank" rel="noopener noreferrer"
         class="steam-btn">
         <img src="./svg/steam-logo.svg" alt="Steam" class="steam-logo">
       </a>
-      <!-- <app-language-switcher></app-language-switcher> -->
+      <app-language-switcher></app-language-switcher>
     </div>
   </header>
 
@@ -26,7 +26,7 @@
     @if (currentMapMetadata) {
     <h1>{{ currentMapMetadata.name }}</h1>
     <div class="divider"></div>
-    <p>{{ currentMapMetadata.description }}</p>
+    <p>{{ mapDescription(currentMapMetadata) }}</p>
     } @else {
     <h1>{{ 'selectMap' | translate }}</h1>
     <div class="divider"></div>
@@ -95,7 +95,7 @@
           <label class="filter-option">
             <input type="checkbox" [checked]="isCategorySelected(category.id)" (change)="toggleCategory(category.id)" />
             <span class="category-badge" [style.background-color]="category.badgeColor">
-              <span class="category-name">{{ category.displayName }}</span>
+              <span class="category-name">{{ categoryInfo(category.id).displayName }}</span>
               <span class="category-count">{{ getMapCountForCategory(category.id) }}</span>
             </span>
           </label>

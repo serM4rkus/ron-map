@@ -1,62 +1,91 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges
+} from '@angular/core';
 import { GameMarker, GameMapService, MarkerConnection } from '../../services/game-map.service';
-import { getMarkerConfig } from '../../config/marker-types.config';
+import { getMarkerConfig, MarkerTypeConfig } from '../../config/marker-types.config';
+import { LanguageService } from '../../services/language.service';
 import { LegendItem } from '../map-viewer/map-viewer';
-import { ComputedCache } from '../../utils/memoize.util';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
+interface MarkerView {
+  marker: GameMarker;
+  config: MarkerTypeConfig;
+  typeClass: string;
+  color: string;
+  iconColor: string;
+  icon: string;
+  svgUrl?: string;
+}
+
 @Component({
   selector: 'app-marker-renderer',
-  imports: [CommonModule],
   templateUrl: './marker-renderer.html',
   styleUrl: './marker-renderer.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class MarkerRendererComponent implements OnInit, OnDestroy {
+export class MarkerRendererComponent implements OnChanges, OnInit, OnDestroy {
   @Input() markers: GameMarker[] = [];
   @Input() currentMapLayers: any[] = [];
   @Input() legendItems: LegendItem[] = [];
   @Input() selectedMarker: GameMarker | null = null;
+  @Input() rotation: 0 | 90 | 180 | 270 = 0;
 
   @Output() markerClick = new EventEmitter<GameMarker>();
+  @Output() markerDelete = new EventEmitter<GameMarker>();
 
+  markerViews: MarkerView[] = [];
   hoveredMarkerId: string | null = null;
-  private pulsingMarkerIds = new Set<string>();
+  pulsingMarkerIds = new Set<string>();
   showingConnectionsForMarkerId: string | null = null;
   private destroy$ = new Subject<void>();
 
   constructor(
     private gameMapService: GameMapService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private readonly languageService: LanguageService
   ) {}
 
-  // Memoized computation for visible markers
-  private readonly visibleMarkersCache = new ComputedCache<GameMarker[]>(
-    (markers: GameMarker[], layers: any[], legendItems: LegendItem[]) => {
-      if (!layers || layers.length === 0) return [];
-      
-      const visibleLayerIds = new Set(
-        layers.filter(l => l.visible).map(l => l.id)
-      );
-      const visibleLegendTypes = new Set(
-        legendItems.filter(item => item.visible).map(item => item.id)
-      );
-      
-      return markers.filter(marker => {
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['markers'] && !changes['currentMapLayers'] && !changes['legendItems']) return;
+    if (!this.currentMapLayers || this.currentMapLayers.length === 0) {
+      this.markerViews = [];
+      return;
+    }
+
+    const visibleLayerIds = new Set(
+      this.currentMapLayers.filter(layer => layer.visible).map(layer => layer.id)
+    );
+    const visibleLegendTypes = new Set(
+      this.legendItems.filter(item => item.visible).map(item => item.id)
+    );
+    this.markerViews = this.markers
+      .filter(marker => {
         const layerVisible = !marker.layerId || visibleLayerIds.has(marker.layerId);
         const typeVisible = visibleLegendTypes.has(marker.type);
         return layerVisible && typeVisible;
+      })
+      .map(marker => {
+        const config = getMarkerConfig(marker.type);
+        return {
+          marker,
+          config,
+          typeClass: 'marker-' + marker.type.replace(/_/g, '-'),
+          color: marker.color || config.color,
+          iconColor: config.iconColor,
+          icon: config.icon,
+          svgUrl: marker.svgIconUrl || config.svgIconUrl
+        };
       });
-    }
-  );
-
-  getMarkerStyle(marker: GameMarker): any {
-    return {
-      left: marker.x + '%',
-      top: marker.y + '%'
-    };
   }
 
   ngOnInit(): void {
@@ -74,51 +103,10 @@ export class MarkerRendererComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  getMarkerClass(marker: GameMarker): any {
-    const cssType = 'marker-' + marker.type.replace(/_/g, '-');
-    return {
-      'marker': true,
-      [cssType]: true,
-      'marker-selected': this.selectedMarker?.id === marker.id,
-      'marker-pulsing': this.pulsingMarkerIds.has(marker.id)
-    };
-  }
-
-  getMarkerIcon(marker: GameMarker): string {
-    const config = getMarkerConfig(marker.type);
-    return config.icon;
-  }
-
-  getMarkerSvgUrl(marker: GameMarker): string | undefined {
-    if (marker.svgIconUrl) return marker.svgIconUrl;
-    const config = getMarkerConfig(marker.type) as any;
-    return config?.svgIconUrl;
-  }
-
-  getMarkerColor(marker: GameMarker): string {
-    if (marker.color) {
-      return marker.color;
-    }
-    const config = getMarkerConfig(marker.type);
-    return config.color;
-  }
-
-  getMarkerIconColor(marker: GameMarker): string {
-    const config = getMarkerConfig(marker.type);
-    return config.iconColor;
-  }
-
-  getVisibleMarkers(): GameMarker[] {
-    // Use memoized cache to avoid recomputing on every change detection cycle
-    return this.visibleMarkersCache.get(
-      this.markers,
-      this.currentMapLayers,
-      this.legendItems
-    );
-  }
-
-  onMarkerClick(marker: GameMarker, event: Event): void {
-    const config = getMarkerConfig(marker.type);
+  onMarkerClick(view: MarkerView, event: Event): void {
+    const { marker, config } = view;
+    const isKeyboardEvent = 'key' in event;
+    if (isKeyboardEvent) event.preventDefault();
 
     if (config.navigable) {
       event.stopPropagation();
@@ -133,7 +121,7 @@ export class MarkerRendererComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if ((event as KeyboardEvent).key) {
+    if (isKeyboardEvent) {
       const fakeMouse = new MouseEvent('click');
       this.selectMarker(marker, fakeMouse);
     } else {
@@ -190,12 +178,12 @@ export class MarkerRendererComponent implements OnInit, OnDestroy {
     
     // Use custom label if provided
     if (customLabel) {
-      return customLabel;
+      return this.languageService.translateContent(customLabel);
     }
     
     // Fall back to the connection marker's title
     const connectionMarker = this.markers.find(m => m.id === targetId);
-    return connectionMarker?.title || 'Unknown';
+    return connectionMarker ? this.getMarkerTitle(connectionMarker) : this.translate('marker.unknown');
   }
 
   selectMarker(marker: GameMarker, event: MouseEvent): void {
@@ -204,9 +192,9 @@ export class MarkerRendererComponent implements OnInit, OnDestroy {
     this.markerClick.emit(marker);
   }
 
-  onMarkerHover(marker: GameMarker): void {
-    if (getMarkerConfig(marker.type).showTooltipOnHover) {
-      this.hoveredMarkerId = marker.id;
+  onMarkerHover(view: MarkerView): void {
+    if (view.config.showTooltipOnHover) {
+      this.hoveredMarkerId = view.marker.id;
     }
   }
 
@@ -214,9 +202,31 @@ export class MarkerRendererComponent implements OnInit, OnDestroy {
     this.hoveredMarkerId = null;
   }
 
-  shouldShowTooltip(marker: GameMarker): boolean {
+  deleteMarker(marker: GameMarker, event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    this.markerDelete.emit(marker);
+  }
+
+  translate(key: string): string {
+    return this.languageService.translate(key);
+  }
+
+  getMarkerTitle(marker: GameMarker): string {
+    const config = getMarkerConfig(marker.type);
+    return marker.isPersonal && config.userPlaceable
+      ? this.languageService.translateMarkerType(marker.type)
+      : this.languageService.translateContent(marker.title);
+  }
+
+  getMarkerDescription(marker: GameMarker): string {
+    return this.languageService.translateContent(marker.description);
+  }
+
+  shouldShowTooltip(view: MarkerView): boolean {
+    const { marker, config } = view;
     if (this.selectedMarker?.id === marker.id) return true;
-    if (getMarkerConfig(marker.type).showTooltipOnHover && this.hoveredMarkerId === marker.id) return true;
+    if (config.showTooltipOnHover && this.hoveredMarkerId === marker.id) return true;
     return false;
   }
 }

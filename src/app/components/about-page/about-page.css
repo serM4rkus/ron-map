@@ -61,7 +61,7 @@
   outline-offset: 2px;
 }
 
-.back-button .material-symbols-outlined {
+.back-button .material-icons {
   font-size: 24px;
 }
 
@@ -378,7 +378,7 @@ b {
     gap: 8px;
   }
 
-  .back-button .material-symbols-outlined {
+  .back-button .material-icons {
     font-size: 20px;
   }
 
@@ -514,11 +514,11 @@ b {
     min-width: auto;
   }
 
-  .back-button .material-symbols-outlined {
+  .back-button .material-icons {
     font-size: 18px;
   }
 
-  .back-button span:not(.material-symbols-outlined) {
+  .back-button span:not(.material-icons) {
     display: none;
   }
 }

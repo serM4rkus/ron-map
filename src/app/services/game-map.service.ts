@@ -1,9 +1,11 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, PendingTasks } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { GAME_MAPS_METADATA, GameMapMetadata } from '../config/game-maps-metadata.config';
 import { MapInteractionService } from './map-interaction.service';
 import { Logger } from '../utils/logger.util';
 import { MarkerType } from '../config/marker-types.config';
+import { getMapById } from '../utils/game-maps.utils';
+import { PersonalMarkersService } from './personal-markers.service';
 
 // Re-export for convenience
 export type { GameMapMetadata } from '../config/game-maps-metadata.config';
@@ -37,6 +39,8 @@ export interface GameMarker {
   /** If true, automatically navigate to first connection without showing modal,
    * and pulse all connected markers on the target floor. Useful for showing all stairs on a floor at once. */
   autoNavigateAll?: boolean;
+  isPersonal?: boolean;
+  timestamp?: number;
 }
 
 export interface MapLayer {
@@ -59,10 +63,7 @@ export interface MapObjective {
 }
 
 export interface GameMapConfig {
-  id?: string; // Deprecated: use GameMapMetadata.id instead
-  name?: string; // Deprecated: use GameMapMetadata.name instead
   markers: GameMarker[];
-  description?: string; // Deprecated: use GameMapMetadata.description instead
   layers?: MapLayer[];
   objectives?: MapObjective[];
   placeholderImage?: string; // Used when map is under construction
@@ -88,6 +89,9 @@ export class GameMapService implements OnDestroy {
   private readonly loadingSubject = new BehaviorSubject<boolean>(false);
   public loading$ = this.loadingSubject.asObservable();
 
+  private readonly errorSubject = new BehaviorSubject<string | null>(null);
+  public error$ = this.errorSubject.asObservable();
+
   private readonly pulsingMarkersSubject = new BehaviorSubject<string[]>([]);
   public pulsingMarkers$ = this.pulsingMarkersSubject.asObservable();
 
@@ -96,16 +100,21 @@ export class GameMapService implements OnDestroy {
   private pulsingTimeout: any = null;
   
   // Constants for navigation timing
-  private readonly LAYER_SWITCH_DELAY = 250;
   private readonly PULSE_DURATION = 2000;
 
-  constructor(private readonly mapInteractionService: MapInteractionService) {}
+  constructor(
+    private readonly mapInteractionService: MapInteractionService,
+    private readonly pendingTasks: PendingTasks,
+    private readonly personalMarkersService: PersonalMarkersService
+  ) {}
 
   getAvailableMaps(): GameMapMetadata[] {
     return this.gameMapsMetadata;
   }
 
   async loadMap(mapId: string): Promise<void> {
+    const completeTask = this.pendingTasks.add();
+    this.errorSubject.next(null);
     this.loadingSubject.next(true);
     
     try {
@@ -113,23 +122,24 @@ export class GameMapService implements OnDestroy {
       let map = this.loadedMaps.get(mapId);
       
       // Lazy load the map configuration and get metadata
-      const metadata = this.gameMapsMetadata.find(m => m.id === mapId);
+      const metadata = getMapById(mapId);
       if (!metadata) {
         Logger.error(`Map with id '${mapId}' not found`);
-        this.loadingSubject.next(false);
+        this.errorSubject.next('Failed to load map. Please try again.');
         return;
       }
       
       if (!map) {
         // Load the map configuration directly
-        map = await metadata.loader();
+        const loaded = await metadata.loader();
+        map = {
+          ...loaded,
+          objectives: loaded.objectives?.map(objective => ({ ...objective }))
+        };
         
         // Cache the loaded map
         this.loadedMaps.set(mapId, map);
       }
-      
-      // Simulate loading delay for better UX
-      await new Promise(resolve => setTimeout(resolve, 300));
       
       // Find the default layer or fall back to the first layer
       const defaultLayer = map.layers?.find(layer => layer.isDefault);
@@ -146,11 +156,16 @@ export class GameMapService implements OnDestroy {
       
       this.currentMapSubject.next(resetMap);
       this.currentMapMetadataSubject.next(metadata);
-      this.markersSubject.next(resetMap.markers);
+      this.markersSubject.next([
+        ...resetMap.markers,
+        ...this.personalMarkersService.getForMap(mapId)
+      ]);
     } catch (error) {
       Logger.error(`Error loading map '${mapId}':`, error);
+      this.errorSubject.next('Failed to load map. Please try again.');
     } finally {
       this.loadingSubject.next(false);
+      completeTask();
     }
   }
 
@@ -160,6 +175,23 @@ export class GameMapService implements OnDestroy {
 
   getCurrentMapMetadata(): GameMapMetadata | null {
     return this.currentMapMetadataSubject.getValue();
+  }
+
+  toggleObjective(objectiveId: string): void {
+    const currentMap = this.currentMapSubject.getValue();
+    const currentMetadata = this.currentMapMetadataSubject.getValue();
+    if (!currentMap?.objectives || !currentMetadata) return;
+
+    const updatedMap = {
+      ...currentMap,
+      objectives: currentMap.objectives.map(objective =>
+        objective.id === objectiveId
+          ? { ...objective, completed: !objective.completed }
+          : objective
+      )
+    };
+    this.currentMapSubject.next(updatedMap);
+    this.loadedMaps.set(currentMetadata.id, updatedMap);
   }
 
   // Marker Management
@@ -172,46 +204,81 @@ export class GameMapService implements OnDestroy {
   }
 
   addMarker(marker: GameMarker): void {
-    const currentMarkers = this.markersSubject.getValue();
-    const updatedMarkers = [...currentMarkers, marker];
-    this.markersSubject.next(updatedMarkers);
-    
-    // Update markers in the current map
-    const currentMap = this.currentMapSubject.getValue();
     const currentMetadata = this.currentMapMetadataSubject.getValue();
-    if (currentMap && currentMetadata) {
-      const updatedMap = { ...currentMap, markers: updatedMarkers };
-      this.currentMapSubject.next(updatedMap);
-      
-      // Update the map reference in the cache
-      this.loadedMaps.set(currentMetadata.id, updatedMap);
-    }
+    if (!currentMetadata) return;
+
+    const personalMarker = { ...marker, isPersonal: true };
+    this.personalMarkersService.add(currentMetadata.id, personalMarker);
+    this.markersSubject.next([...this.markersSubject.getValue(), personalMarker]);
+  }
+
+  importPersonalMarkers(
+    markers: { layerId: string | null; type: string; x: number; y: number; title: string }[],
+    mode: 'merge' | 'replace'
+  ): { imported: number; skipped: number } {
+    const currentMap = this.currentMapSubject.getValue();
+    const metadata = this.currentMapMetadataSubject.getValue();
+    if (!currentMap || !metadata) return { imported: 0, skipped: markers.length };
+
+    const result = this.personalMarkersService.importForMap(
+      metadata.id,
+      markers,
+      mode,
+      currentMap.layers?.map(layer => layer.id) ?? []
+    );
+    this.markersSubject.next([
+      ...currentMap.markers,
+      ...this.personalMarkersService.getForMap(metadata.id)
+    ]);
+    if (this.selectedMarkerSubject.getValue()?.isPersonal) this.selectedMarkerSubject.next(null);
+    return result;
   }
 
   removeMarker(markerId: string): void {
     const currentMarkers = this.markersSubject.getValue();
-    const updatedMarkers = currentMarkers.filter(m => m.id !== markerId);
-    this.markersSubject.next(updatedMarkers);
-    
-    // Clear selection if the removed marker was selected
+    const marker = currentMarkers.find(current => current.id === markerId);
+    if (!marker?.isPersonal) return;
+
+    this.personalMarkersService.remove(markerId);
+    this.markersSubject.next(currentMarkers.filter(current =>
+      current.id !== markerId || !current.isPersonal
+    ));
     if (this.selectedMarkerSubject.getValue()?.id === markerId) {
       this.selectedMarkerSubject.next(null);
     }
-    
-    // Update markers in the current map
+  }
+
+  clearPersonalMarkers(): void {
     const currentMap = this.currentMapSubject.getValue();
     const currentMetadata = this.currentMapMetadataSubject.getValue();
-    if (currentMap && currentMetadata) {
-      const updatedMap = { ...currentMap, markers: updatedMarkers };
-      this.currentMapSubject.next(updatedMap);
-      
-      // Update the map reference in the cache
-      this.loadedMaps.set(currentMetadata.id, updatedMap);
+    if (!currentMap || !currentMetadata) return;
+
+    this.personalMarkersService.clearForMap(currentMetadata.id);
+    this.markersSubject.next(currentMap.markers);
+    if (this.selectedMarkerSubject.getValue()?.isPersonal) {
+      this.selectedMarkerSubject.next(null);
     }
   }
 
   updateMarker(markerId: string, updates: Partial<GameMarker>): void {
     const currentMarkers = this.markersSubject.getValue();
+    const existingMarker = currentMarkers.find(marker => marker.id === markerId);
+    const currentMap = this.currentMapSubject.getValue();
+    const currentMetadata = this.currentMapMetadataSubject.getValue();
+    if (existingMarker?.isPersonal) {
+      const updatedPersonalMarker = { ...existingMarker, ...updates, isPersonal: true };
+      if (currentMetadata) {
+        this.personalMarkersService.add(currentMetadata.id, updatedPersonalMarker);
+      }
+      this.markersSubject.next(currentMarkers.map(marker =>
+        marker.id === markerId ? updatedPersonalMarker : marker
+      ));
+      if (this.selectedMarkerSubject.getValue()?.id === markerId) {
+        this.selectedMarkerSubject.next(updatedPersonalMarker);
+      }
+      return;
+    }
+
     const updatedMarkers = currentMarkers.map(m => 
       m.id === markerId ? { ...m, ...updates } : m
     );
@@ -224,10 +291,13 @@ export class GameMapService implements OnDestroy {
     }
     
     // Update markers in the current map
-    const currentMap = this.currentMapSubject.getValue();
-    const currentMetadata = this.currentMapMetadataSubject.getValue();
     if (currentMap && currentMetadata) {
-      const updatedMap = { ...currentMap, markers: updatedMarkers };
+      const updatedMap = {
+        ...currentMap,
+        markers: currentMap.markers.map(marker =>
+          marker.id === markerId ? { ...marker, ...updates } : marker
+        )
+      };
       this.currentMapSubject.next(updatedMap);
       
       // Update the map reference in the cache
@@ -240,23 +310,14 @@ export class GameMapService implements OnDestroy {
     const currentMap = this.currentMapSubject.getValue();
     const currentMetadata = this.currentMapMetadataSubject.getValue();
     if (currentMap?.layers && currentMetadata) {
-      this.loadingSubject.next(true);
-      
-      // Simulate loading delay for better UX
-      setTimeout(() => {
-        // Set all layers to invisible except the selected one
-        const updatedLayers = currentMap.layers!.map(layer => ({
-          ...layer,
-          visible: layer.id === layerId
-        }));
-        const updatedMap = { ...currentMap, layers: updatedLayers };
-        this.currentMapSubject.next(updatedMap);
-        
-        // Update the map reference in the cache
-        this.loadedMaps.set(currentMetadata.id, updatedMap);
-        
-        this.loadingSubject.next(false);
-      }, 200);
+      const updatedLayers = currentMap.layers.map(layer => ({
+        ...layer,
+        visible: layer.id === layerId
+      }));
+      const updatedMap = { ...currentMap, layers: updatedLayers };
+      this.currentMapSubject.next(updatedMap);
+
+      this.loadedMaps.set(currentMetadata.id, updatedMap);
     }
   }
 
@@ -281,13 +342,8 @@ export class GameMapService implements OnDestroy {
       // Use Set for O(1) deduplication instead of O(n²) filter
       const uniqueMarkerIds = Array.from(new Set(markerIds));
       
-      setTimeout(() => {
-        // Center the viewport on the target marker
-        this.mapInteractionService.centerOnMarker(targetMarker.x, targetMarker.y);
-        
-        // Start pulsing markers after centering
-        this.startPulsingMarkers(uniqueMarkerIds);
-      }, this.LAYER_SWITCH_DELAY);
+      this.mapInteractionService.centerOnMarker(targetMarker.x, targetMarker.y);
+      this.startPulsingMarkers(uniqueMarkerIds);
     }
   }
 

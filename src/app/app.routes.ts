@@ -1,19 +1,16 @@
 import { Routes } from '@angular/router';
-import { HomePageComponent } from './components/home-page/home-page';
-import { GameMapComponent } from './components/game-map/game-map';
-import { AboutPageComponent } from './components/about-page/about-page';
 
 export const routes: Routes = [
   {
     path: '',
-    component: HomePageComponent
+    loadComponent: () => import('./components/home-page/home-page').then(m => m.HomePageComponent)
   },
   {
     path: 'about',
-    component: AboutPageComponent
+    loadComponent: () => import('./components/about-page/about-page').then(m => m.AboutPageComponent)
   },
   {
     path: 'map/:route',
-    component: GameMapComponent
+    loadComponent: () => import('./components/game-map/game-map').then(m => m.GameMapComponent)
   }
 ];

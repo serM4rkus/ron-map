@@ -1,12 +1,12 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { Title, Meta } from '@angular/platform-browser';
 import { GAME_MAPS_METADATA, GameMapMetadata } from '../../config/game-maps-metadata.config';
 import { getAllCategories, MapCategoryInfo } from '../../config/map-categories.config';
 import { RandomChallengeComponent } from '../random-challenge/random-challenge';
-// import { LanguageSwitcherComponent } from '../language-switcher/language-switcher';
+import { LanguageSwitcherComponent } from '../language-switcher/language-switcher';
+import { LanguageService } from '../../services/language.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 
 interface CategoryGroup {
@@ -19,7 +19,7 @@ type ViewMode = 'grid' | 'list';
 
 @Component({
   selector: 'app-home-page',
-  imports: [CommonModule, FormsModule, RandomChallengeComponent, TranslatePipe], // excluded LanguageSwitcherComponent
+  imports: [CommonModule, RandomChallengeComponent, TranslatePipe, LanguageSwitcherComponent],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -37,6 +37,7 @@ export class HomePageComponent implements OnInit {
     private readonly cdr: ChangeDetectorRef,
     private readonly titleService: Title,
     private readonly metaService: Meta,
+    readonly languageService: LanguageService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
@@ -160,16 +161,31 @@ export class HomePageComponent implements OnInit {
     return this.categoryGroups
       .map(group => ({
         ...group,
-        maps: group.maps.filter(map => 
-          map.name.toLowerCase().includes(query) ||
-          map.description.toLowerCase().includes(query)
-        )
+        maps: group.maps.filter(map => {
+          const category = this.languageService.categoryInfo(map.category);
+          return [
+            map.name,
+            map.description,
+            this.languageService.mapDescription(map),
+            this.languageService.mapMetaDescription(map),
+            category.displayName,
+            category.shortName
+          ].some(value => value.toLowerCase().includes(query));
+        })
       }))
       .filter(group => group.maps.length > 0);
   }
 
   get totalMapsCount(): number {
     return this.filteredCategoryGroups.reduce((sum, group) => sum + group.maps.length, 0);
+  }
+
+  categoryInfo(category: string): MapCategoryInfo {
+    return this.languageService.categoryInfo(category);
+  }
+
+  mapDescription(map: GameMapMetadata): string {
+    return this.languageService.mapDescription(map);
   }
 
   toggleCategory(group: CategoryGroup): void {
@@ -190,7 +206,8 @@ export class HomePageComponent implements OnInit {
     this.router.navigate(['/about']);
   }
 
-  onSearchChange(): void {
+  onSearchInput(event: Event): void {
+    this.searchQuery = (event.target as HTMLInputElement).value;
     this.cdr.markForCheck();
   }
 

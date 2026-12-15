@@ -17,9 +17,7 @@ export class Logger {
   }
 
   static error(message: string, ...args: any[]): void {
-    if (isDevMode()) {
-      console.error(message, ...args);
-    }
+    console.error(message, ...args);
   }
 
   static info(message: string, ...args: any[]): void {

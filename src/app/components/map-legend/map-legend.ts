@@ -23,7 +23,7 @@ export class MapLegendComponent {
   @Output() showAll = new EventEmitter<void>();
   @Output() hideAll = new EventEmitter<void>();
   // Collapse/expand state (expanded by default)
-  isExpanded = true;
+  isExpanded = false;
 
   // Legend items after filtering out types with showInLegend: false
   get filteredLegendItems(): LegendItem[] {
@@ -34,6 +34,16 @@ export class MapLegendComponent {
 
   translate(key: string): string {
     return this.languageService.translate(key);
+  }
+
+  getLegendLabel(itemId: string): string {
+    return this.languageService.hasKey(itemId)
+      ? this.translate(itemId)
+      : this.languageService.translateMarkerType(getMarkerConfig(itemId).type);
+  }
+
+  translateVisibility(visible: boolean): string {
+    return this.translate(visible ? 'legend.clickToHide' : 'legend.clickToShow');
   }
 
   toggleLegendItem(itemId: string): void {
@@ -64,6 +74,10 @@ export class MapLegendComponent {
   getMarkerIconColor(itemId: string): string {
     const config = getMarkerConfig(itemId);
     return config.iconColor;
+  }
+
+  getMarkerSvgIcon(itemId: string): string | undefined {
+    return getMarkerConfig(itemId).svgIconUrl;
   }
 
   toggleExpanded(): void {

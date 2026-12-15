@@ -1,123 +1,105 @@
 <div class="about-page">
-  <button class="back-button" (click)="goBack()" title="Back to Maps">
-    <span class="material-symbols-outlined">arrow_back</span>
-    <span>Back</span>
+  <button class="back-button" (click)="goBack()" [title]="'about.backToMaps' | translate">
+    <span class="material-icons">arrow_back</span>
+    <span>{{ 'about.back' | translate }}</span>
   </button>
 
   <div class="page-content">
     <div class="container">
-      <div class="logo-container" (click)="navigateToHome()" title="Go to Home">
-        <img src="./ReadyOrMaps.webp" alt="Ready or Maps Logo" class="logo">
+      <div class="logo-container" (click)="navigateToHome()" [title]="'about.goHome' | translate">
+        <img src="./ReadyOrMaps.webp" [alt]="'home.logoAlt' | translate" class="logo">
       </div>
 
       <h1>Ready or Maps</h1>
-      <p class="tagline">Fan made project to plan your game runs in Ready or Not and find some hidden details.</p>
+      <p class="tagline">{{ 'home.tagline' | translate }}</p>
 
       <div class="section">
-        <h2>📍 Overview</h2>
-        <p>
-          I created this project because I spend considerable time studying blueprints to prepare for runs with my
-          friends.
-          I also recognize that sometimes it's difficult to know where to look when searching for hidden objectives, and
-          having
-          guidance can be invaluable. This is the perfect resource where everything is compiled in one place.
-        </p>
-        <p>
-          Currently, the app features <strong>21 out of 25 available maps</strong>, as I unfortunately lack the skills
-          to
-          create
-          floor plans myself. All maps were sourced from eNex's Steam guide and are used in this project with his
-          permission.
-        </p>
-        <p>
-          If you're able to create high-quality floor plans for existing or missing levels, please reach out via
-          <strong><a href="https://discord.gg/rYdDr3PVV6 " target="_blank"
-              rel="noopener noreferrer">Discord</a></strong>. Will be happy to add your map and also mention in credits.
+        <h2>{{ 'about.overviewTitle' | translate }}</h2>
+        <p>{{ 'about.overview1' | translate }}</p>
+        <p>{{ 'about.overview2' | translate }}</p>
+        <p>{{ 'about.overview3' | translate }}
+          <strong><a href="https://discord.gg/rYdDr3PVV6 " target="_blank" rel="noopener noreferrer">Discord</a></strong>.
         </p>
       </div>
 
       <div class="section">
-        <h2>✨ Features</h2>
+        <h2>{{ 'about.featuresTitle' | translate }}</h2>
         <div class="feature-list">
           <ul>
-            <li><strong>Interactive Maps</strong>: Browse detailed maps with zoom and pan functionality</li>
-            <li><strong>Route Planning</strong>: You can draw lines and plan each teammeber route. After just take
-              screenshot and share with friends.</li>
-            <li><strong>Objectives</strong>: You can see section with hard/soft objectives to each map and check what you need to do for S rank and track your progress</li>
-            <li><strong>Soft objectives details and description</strong>: Detailed location of all soft objectives on
-              available maps</li>
-            <li><strong>Some achivement details</strong>: Location of all comms on Survilian's Slope</li>
-            <li><strong>Level navigation</strong>: You can navigate not only by shitching floor levels but also by clicking on stairs and it will help you understand were this stairs leading.</li>
-            <li><strong>Random challenge</strong>: If you do not know what to do you can roll a challange and finish map with rolled weapon on specific difficulty with predefined equipment</li>
+            <li>{{ 'about.featureInteractiveMaps' | translate }}</li>
+            <li>{{ 'about.featureRoutePlanning' | translate }}</li>
+            <li>{{ 'about.featureObjectives' | translate }}</li>
+            <li>{{ 'about.featureSoftObjectives' | translate }}</li>
+            <li>{{ 'about.featureAchievements' | translate }}</li>
+            <li>{{ 'about.featureNavigation' | translate }}</li>
+            <li>{{ 'about.featureRandomChallenge' | translate }}</li>
           </ul>
         </div>
       </div>
       <div class="section">
-        <h2>🔜 Coming Soon</h2>
+        <h2>{{ 'about.comingSoonTitle' | translate }}</h2>
         <div class="coming-soon-list">
           <ul>
-            <li><strong>Remaining maps</strong>: Adding remaining maps as soon as possible</li>
-            <li><strong>Additional advices</strong>: Add advices for new players for each map</li>
-            <li><strong>Items counts</strong>: Implement count of markers on each level and show near level marker</li>
+            <li>{{ 'about.soonMaps' | translate }}</li>
+            <li>{{ 'about.soonAdvice' | translate }}</li>
+            <li>{{ 'about.soonCounts' | translate }}</li>
           </ul>
         </div>
       </div>
       <div class="section">
-        <h2>⚠️ Known Issues</h2>
+        <h2>{{ 'about.knownIssuesTitle' | translate }}</h2>
         <div class="issues-list">
           <ul>
             <li>
-              <strong>Eraser not clearing all lines</strong>: You can only erase latest selected color
-              (need rewrite whole drawing system, may take some time)
+              {{ 'about.issueEraser' | translate }}
             </li>
-            <li><strong>Map Rendering</strong>: Possible delay for map loading</li>
+            <li>{{ 'about.issueRendering' | translate }}</li>
             <li>
-              <strong>Not able to turn back stairs markers</strong>: When hiding all markers stairs also disappear.
-              <br><em>WORKAROUND: Just press "show all" and disable items one by one.</em>
+              {{ 'about.issueStairs' | translate }}
+              <br><em>{{ 'about.issueStairsWorkaround' | translate }}</em>
             </li>
           </ul>
         </div>
       </div>
       <div class="section">
-        <h2>📧 Contact</h2>
+        <h2>{{ 'about.contactTitle' | translate }}</h2>
         <div class="contact-list">
-          <p>Found a bug, have questions, suggestions, or want to contribute? Feel free to reach out!</p>
+          <p>{{ 'about.contactIntro' | translate }}</p>
           <ul>
             <li>
               <strong>Discord</strong>: <span class="contact-info"><a href="https://discord.gg/rYdDr3PVV6 "
-                  target="_blank" rel="noopener noreferrer">Join now</a></span>
-              <br><em>Best for: Map contributions, bug reports, feature requests</em>
+                  target="_blank" rel="noopener noreferrer">{{ 'about.joinNow' | translate }}</a></span>
+              <br><em>{{ 'about.discordBestFor' | translate }}</em>
             </li>
           </ul>
           <div class="contact-note">
-            <strong>💡 Looking for contributors:</strong> If you can create high-quality floor plans for the missing
-            maps or improve existing ones, your help would be greatly appreciated!
+            <strong>{{ 'about.contributorsTitle' | translate }}</strong> {{ 'about.contributorsText' | translate }}
           </div>
         </div>
       </div>
 
       <div class="copyright">
-        <h3>© Copyright</h3>
+        <h3>{{ 'legal.copyright' | translate }}</h3>
         <p>
-          Ready or Not is a trademark of
+          {{ 'legal.trademark' | translate }}
           <a href="https://voidinteractive.net/" target="_blank" rel="noopener noreferrer">VOID Interactive</a>.
-          This is a fan-made project.
+          {{ 'legal.fanProject' | translate }}
         </p>
 
         <div class="credits">
-          <p>Site development and design by <strong>serM4rkus</strong></p>
-          <p>Part of blueprints development and design by <strong>Relict_UA</strong></p>
-          <p>Part of blueprints development and design by <strong>eNex and Daan</strong></p>
+          <p>{{ 'legal.siteCredits' | translate }} <strong>serM4rkus</strong></p>
+          <p>{{ 'legal.blueprintCredits' | translate }} <strong>Relict_UA</strong></p>
+          <p>{{ 'legal.blueprintCredits' | translate }} <strong>eNex and Daan</strong></p>
           <p>
             <a href="http://steamcommunity.com/sharedfiles/filedetails/?id=3137562299" target="_blank"
               rel="noopener noreferrer">
-              Ready or Not blueprints Steam Guide
+              {{ 'legal.steamGuide' | translate }}
             </a>
           </p>
           <p style="margin-top: 15px;">© 2026 Ready or Maps.</p>
         </div>
 
-        <p class="last-updated"><strong>Last Updated:</strong> March 2026</p>
+        <p class="last-updated"><strong>{{ 'legal.lastUpdated' | translate }}</strong> March 2026</p>
       </div>
     </div>
   </div>

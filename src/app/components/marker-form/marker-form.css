@@ -115,3 +115,47 @@
   background: var(--bg-dark-secondary);
   color: var(--color-text-primary);
 }
+
+.marker-form-error {
+  color: var(--color-danger-light);
+  margin: 0 0 var(--spacing-md);
+}
+
+.marker-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+}
+
+.marker-form-actions button {
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border: var(--border-width-regular) solid var(--border-color-medium);
+  border-radius: var(--border-radius-md);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.marker-json-preview {
+  max-height: 220px;
+  overflow: auto;
+  padding: var(--spacing-md);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-black-overlay);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: pre;
+}
+
+.marker-copy-status {
+  margin: 0 0 var(--spacing-md);
+  color: var(--color-success);
+}
+
+.marker-form-cancel {
+  background: var(--bg-white-overlay);
+}
+
+.marker-form-save {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}

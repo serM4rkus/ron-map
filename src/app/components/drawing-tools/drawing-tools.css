@@ -13,6 +13,12 @@
   margin-bottom: var(--spacing-xs);
 }
 
+.drawing-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
 .drawing-tools h4 {
   margin: 0;
   color: var(--color-text-primary);
@@ -56,6 +62,95 @@
 
 .drawing-toggle-btn.active svg {
   stroke: var(--color-success);
+}
+
+.add-marker-toggle-btn .material-icons {
+  color: var(--color-text-medium);
+  font-size: 20px;
+}
+
+.share-plan-btn .material-icons {
+  color: var(--color-text-medium);
+  font-size: 20px;
+}
+
+.share-plan-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.add-marker-toggle-btn.active {
+  border-color: var(--color-primary);
+  background: rgba(var(--color-primary-rgb), 0.25);
+}
+
+.clear-personal-markers-btn {
+  width: 100%;
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border: var(--border-width-regular) solid var(--border-color-danger);
+  border-radius: var(--border-radius-md);
+  background: rgba(var(--color-danger-rgb), 0.12);
+  color: var(--color-danger-light);
+  cursor: pointer;
+}
+
+.user-marker-palette {
+  margin-top: var(--spacing-sm);
+}
+
+.user-marker-palette-hint {
+  margin: 0 0 var(--spacing-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.user-marker-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.user-marker-option {
+  display: flex;
+  flex: 1 0 30%;
+  min-width: 58px;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs);
+  border: 2px solid transparent;
+  border-radius: var(--border-radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.user-marker-option.selected {
+  border-color: var(--color-text-primary);
+  background: var(--bg-white-overlay);
+  color: var(--color-text-primary);
+}
+
+.user-marker-icon {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-full);
+}
+
+.user-marker-icon img,
+.user-marker-icon .material-icons {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+.user-marker-option .user-marker-label {
+  font-size: var(--font-size-xs);
+  text-align: center;
 }
 
 .drawing-content {

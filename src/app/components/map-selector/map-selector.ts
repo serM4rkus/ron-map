@@ -1,16 +1,17 @@
 import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, SimpleChanges, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { GameMapMetadata, GameMapConfig } from '../../services/game-map.service';
 import { LanguageService } from '../../services/language.service';
 import { getAllCategories, MapCategoryInfo, MapCategoryId } from '../../config/map-categories.config';
-// import { LanguageSwitcherComponent } from '../language-switcher/language-switcher';
+import { LanguageSwitcherComponent } from '../language-switcher/language-switcher';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 
 @Component({
   selector: 'app-map-selector',
-  imports: [CommonModule, FormsModule, TranslatePipe], // excluded LanguageSwitcherComponent
+  imports: [CommonModule, FormsModule, TranslatePipe, LanguageSwitcherComponent],
   templateUrl: './map-selector.html',
   styleUrl: './map-selector.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -43,6 +44,9 @@ export class MapSelectorComponent implements OnChanges {
     this.allCategories = getAllCategories();
     // Select all categories by default
     this.allCategories.forEach(cat => this.selectedCategories.add(cat.id as MapCategoryId));
+    this.languageService.currentLanguage$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.applyFilters());
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -53,6 +57,14 @@ export class MapSelectorComponent implements OnChanges {
 
   translate(key: string): string {
     return this.languageService.translate(key);
+  }
+
+  categoryInfo(category: string): MapCategoryInfo {
+    return this.languageService.categoryInfo(category);
+  }
+
+  mapDescription(meta: GameMapMetadata): string {
+    return this.languageService.mapDescription(meta);
   }
 
   openAboutPage(): void {
@@ -91,9 +103,17 @@ export class MapSelectorComponent implements OnChanges {
 
     // Then filter by search query
     if (query) {
-      maps = maps.filter(map =>
-        this.translate(map.name).toLowerCase().includes(query)
-      );
+      maps = maps.filter(map => {
+        const category = this.languageService.categoryInfo(map.category);
+        return [
+          map.name,
+          map.description,
+          this.languageService.mapDescription(map),
+          this.languageService.mapMetaDescription(map),
+          category.displayName,
+          category.shortName
+        ].some(value => value.toLowerCase().includes(query));
+      });
     }
 
     this.filteredMaps = maps;
